@@ -176,6 +176,12 @@ body {
   align-items: stretch;
 }
 
+.explorer-body .desktop-grid {
+  width: auto;
+  margin: 0;
+  flex-grow: 1;
+}
+
 .folder-sidebar {
   width: 265px;
   flex-shrink: 0;
