@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrenomNom</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <div class="desktop-window">
+    <div class="window-header">
+      <div class="toolbar-actions">
+        <button id="sidebarToggle" class="theme-btn" title="Afficher/Masquer l'arborescence">📂 Dossiers</button>
+      </div>
+
+      <nav class="breadcrumb">
+        <a href="../index.html">📁 Bureau</a>
+        <span>\</span>
+        <span>PrenomNom</span>
+      </nav>
+
+      <div class="toolbar-actions">
+        <button id="themeToggle" class="theme-btn">🌙 Mode Nuit</button>
+      </div>
+    </div>
+
+    <div class="explorer-body">
+      
+      <aside class="folder-sidebar" id="folderSidebar">
+        <div class="sidebar-title">
+          <span>Tous les dossiers</span>
+          <button class="sidebar-close" id="sidebarClose" title="Fermer">✕</button>
+        </div>
+        <div class="tree-view" id="folderTree">
+          <a href="../index.html" class="tree-root">💻 Bureau</a>
+          <ul class="tree-list" id="treeRootList">
+            <li style="color: var(--text-muted); font-size: 0.8rem;">Chargement...</li>
+          </ul>
+        </div>
+      </aside>
+
+      <main class="desktop-grid" id="folderGrid">
+        
+        <a href="../galeries/prenom-nom-avatars.html" class="folder-item" data-branch="avatars">
+          <div class="folder-icon avatar-folder"></div>
+          <span class="folder-name">Avatars</span>
+          <span class="folder-meta"></span>
+        </a>
+
+        <a href="prenom-nom-gifs.html" class="folder-item" data-branch="gifs">
+          <div class="folder-icon"></div>
+          <span class="folder-name">Gifs</span>
+          <span class="folder-meta"></span>
+        </a>
+
+        <a href="../galeries/prenom-nom-crackships.html" class="folder-item" data-branch="crackships">
+          <div class="folder-icon crackship-folder"></div>
+          <span class="folder-name">Crackships</span>
+          <span class="folder-meta"></span>
+        </a>
+
+      </main>
+
+    </div>
+
+    <div class="window-footer">
+      <span id="itemCount"></span>
+      <a href="../index.html" style="color: inherit; text-decoration: none;">⬅ Retour au bureau</a>
+    </div>
+  </div>
+
+<script src="../tree.js"></script>
+  <script>
+    async function countBranchMedia() {
+      const items = Array.from(document.querySelectorAll('.folder-item'));
+      const footerCount = document.getElementById('itemCount');
+      let countAvatars = 0, countGifs = 0, countCrackships = 0;
+
+      await Promise.all(items.map(async (item) => {
+        const meta = item.querySelector('.folder-meta');
+        const branch = (item.dataset.branch || item.textContent).toLowerCase();
+        const targetUrl = new URL(item.getAttribute('href'), window.location.href).href;
+        meta.textContent = '';
+
+        try {
+          const res = await fetch(targetUrl);
+          if (!res.ok) return;
+          const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+
+          if (branch.includes('avatar')) {
+            const count = doc.querySelectorAll('#avatarGrid img').length;
+            if (count > 0) {
+              countAvatars = count;
+              meta.textContent = `${count} avatar${count > 1 ? 's' : ''}`;
+            }
+          } else if (branch.includes('crackship')) {
+            const count = doc.querySelectorAll('#gifGrid img').length;
+            if (count > 0) {
+              countCrackships = count;
+              meta.textContent = `${count} crackship${count > 1 ? 's' : ''}`;
+            }
+          } else if (branch.includes('gif')) {
+            const subFolderEls = Array.from(doc.querySelectorAll('.folder-item'));
+            const folderDetails = await Promise.all(subFolderEls.map(async (subEl) => {
+              const folderTitle = subEl.querySelector('.folder-name')?.textContent.trim() || 'Dossier';
+              const relHref = subEl.getAttribute('href');
+              let gifCount = 0;
+              if (relHref) {
+                try {
+                  const gRes = await fetch(new URL(relHref, targetUrl).href);
+                  if (gRes.ok) {
+                    const gDoc = new DOMParser().parseFromString(await gRes.text(), 'text/html');
+                    gifCount = gDoc.querySelectorAll('#gifGrid img').length;
+                  }
+                } catch (e) {}
+              }
+              return { title: folderTitle, count: gifCount };
+            }));
+
+            const folderCount = folderDetails.length;
+            const branchTotal = folderDetails.reduce((sum, f) => sum + f.count, 0);
+            countGifs = branchTotal;
+
+            const metaParts = [];
+            if (folderCount > 0) metaParts.push(`${folderCount} dossier${folderCount > 1 ? 's' : ''}`);
+            if (branchTotal > 0) metaParts.push(`${branchTotal} gif${branchTotal > 1 ? 's' : ''}`);
+            meta.textContent = metaParts.join(' • ');
+
+            if (folderCount > 0) {
+              const listHtml = folderDetails
+                .map(f => `• ${f.title}${f.count > 0 ? ` (${f.count} gif${f.count > 1 ? 's' : ''})` : ''}`)
+                .join('<br>');
+              attachSmartTooltip(item, `<strong>Dossiers de GIFs (${folderCount})</strong>${listHtml}`);
+            }
+          }
+        } catch (e) { meta.textContent = ''; }
+      }));
+
+      const footerParts = [];
+      if (countAvatars > 0) footerParts.push(`${countAvatars.toLocaleString('fr-FR')} avatar${countAvatars > 1 ? 's' : ''}`);
+      if (countGifs > 0) footerParts.push(`${countGifs.toLocaleString('fr-FR')} gif${countGifs > 1 ? 's' : ''}`);
+      if (countCrackships > 0) footerParts.push(`${countCrackships.toLocaleString('fr-FR')} crackship${countCrackships > 1 ? 's' : ''}`);
+      footerCount.textContent = footerParts.join(' • ');
+    }
+    countBranchMedia();
+  </script>
+
+</body>
+</html>
