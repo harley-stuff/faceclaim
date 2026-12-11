@@ -93,7 +93,7 @@
            data-nationality="Américaine">
           <div class="person-thumb"></div>
           <span class="folder-name">Adria Arjona</span>
-          <span class="folder-meta">Chargement...</span>
+          <span class="folder-meta"></span>
         </a>
 
         <a href="dossiers/alba-baptista.html" class="folder-item"
@@ -104,9 +104,8 @@
            data-nationality="Portugaise">
           <div class="person-thumb"></div>
           <span class="folder-name">Alba Baptista</span>
-          <span class="folder-meta">Chargement...</span>
+          <span class="folder-meta"></span>
         </a>
-
 
       </main>
     </div>
@@ -166,6 +165,10 @@
         const age = calculateAge(card.dataset.birth);
         card.dataset.age = age || '';
 
+        card.dataset.countAvatars = '0';
+        card.dataset.countGifs = '0';
+        card.dataset.countCrackships = '0';
+
         if (card.dataset.gender) genders.add(card.dataset.gender);
         if (card.dataset.ethnicity) ethnicities.add(card.dataset.ethnicity);
         if (card.dataset.ethnicityDetail) {
@@ -182,7 +185,7 @@
           ${card.dataset.ethnicity ? `• Ethnie : ${card.dataset.ethnicity}<br>` : ''}
           ${card.dataset.ethnicityDetail ? `• Détail : ${card.dataset.ethnicityDetail}<br>` : ''}
           ${card.dataset.nationality ? `• Nationalité : ${card.dataset.nationality}<br>` : ''}
-          <span class="tooltip-content-info">• Contenu : vérification...</span>
+          <span class="tooltip-content-info"></span>
         `;
         document.body.appendChild(tooltip);
 
@@ -223,45 +226,75 @@
           const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
           const subLinks = Array.from(doc.querySelectorAll('.folder-item'));
 
-          let hasAvatars = false, hasGifs = false, hasCrackships = false;
-          const availableBadges = [];
+          let avatarsTotal = 0;
+          let gifsTotal = 0;
+          let crackshipsTotal = 0;
 
-          for (const sub of subLinks) {
+          await Promise.all(subLinks.map(async (sub) => {
             const type = (sub.dataset.branch || sub.textContent).toLowerCase();
             const subUrl = new URL(sub.getAttribute('href'), personUrl).href;
 
-            if (type.includes('avatar')) {
-              try {
-                const avRes = await fetch(subUrl);
-                if (avRes.ok) {
-                  const avDoc = new DOMParser().parseFromString(await avRes.text(), 'text/html');
-                  const imgs = Array.from(avDoc.querySelectorAll('#avatarGrid img'));
-                  if (imgs.length > 0) {
-                    hasAvatars = true;
-                    availableBadges.push(`${imgs.length} avatars`);
-                    const randomImg = imgs[Math.floor(Math.random() * imgs.length)];
-                    thumbBox.innerHTML = `<img src="${randomImg.src}" alt="${name}" loading="lazy">`;
-                  }
+            try {
+              const subRes = await fetch(subUrl);
+              if (!subRes.ok) return;
+              const subDoc = new DOMParser().parseFromString(await subRes.text(), 'text/html');
+
+              if (type.includes('avatar')) {
+                const imgs = Array.from(subDoc.querySelectorAll('#avatarGrid img'));
+                avatarsTotal += imgs.length;
+                if (imgs.length > 0) {
+                  const randomImg = imgs[Math.floor(Math.random() * imgs.length)];
+                  thumbBox.innerHTML = `<img src="${randomImg.src}" alt="${name}" loading="lazy">`;
                 }
-              } catch (e) {}
-            } else if (type.includes('gif')) {
-              hasGifs = true;
-              availableBadges.push('Gifs');
-            } else if (type.includes('crackship')) {
-              hasCrackships = true;
-              availableBadges.push('Crackships');
-            }
+              } else {
+                let branchCount = subDoc.querySelectorAll('#gifGrid img').length;
+
+                if (branchCount === 0) {
+                  const galleryLinks = Array.from(subDoc.querySelectorAll('.folder-item'))
+                    .map(a => a.getAttribute('href'))
+                    .filter(Boolean);
+
+                  await Promise.all(galleryLinks.map(async (gHref) => {
+                    try {
+                      const gRes = await fetch(new URL(gHref, subUrl).href);
+                      if (!gRes.ok) return;
+                      const gDoc = new DOMParser().parseFromString(await gRes.text(), 'text/html');
+                      branchCount += gDoc.querySelectorAll('#gifGrid img').length;
+                    } catch (e) {}
+                  }));
+                }
+
+                if (type.includes('crackship')) {
+                  crackshipsTotal += branchCount;
+                } else if (type.includes('gif')) {
+                  gifsTotal += branchCount;
+                }
+              }
+            } catch (e) {}
+          }));
+
+          card.dataset.countAvatars = avatarsTotal;
+          card.dataset.countGifs = gifsTotal;
+          card.dataset.countCrackships = crackshipsTotal;
+          card.dataset.hasAvatars = avatarsTotal > 0;
+          card.dataset.hasGifs = gifsTotal > 0;
+          card.dataset.hasCrackships = crackshipsTotal > 0;
+
+          const availableBadges = [];
+          if (avatarsTotal > 0) availableBadges.push(`${avatarsTotal} avatar${avatarsTotal > 1 ? 's' : ''}`);
+          if (gifsTotal > 0) availableBadges.push(`${gifsTotal} gif${gifsTotal > 1 ? 's' : ''}`);
+          if (crackshipsTotal > 0) availableBadges.push(`${crackshipsTotal} crackship${crackshipsTotal > 1 ? 's' : ''}`);
+
+          metaBox.textContent = availableBadges.join(' • ');
+          const tipContent = tooltip.querySelector('.tooltip-content-info');
+          if (availableBadges.length > 0) {
+            tipContent.textContent = `• Contenu : ${availableBadges.join(', ')}`;
+          } else {
+            tipContent.remove();
           }
-
-          card.dataset.hasAvatars = hasAvatars;
-          card.dataset.hasGifs = hasGifs;
-          card.dataset.hasCrackships = hasCrackships;
-
-          metaBox.textContent = availableBadges.length > 0 ? availableBadges.join(' • ') : 'Dossier vide';
-          tooltip.querySelector('.tooltip-content-info').textContent = `• Contenu : ${availableBadges.join(', ') || 'Aucun'}`;
         } catch (e) {
-          metaBox.textContent = 'Ouvrir le dossier';
-          tooltip.querySelector('.tooltip-content-info').textContent = '';
+          metaBox.textContent = '';
+          tooltip.querySelector('.tooltip-content-info')?.remove();
         }
       }));
 
@@ -295,6 +328,9 @@
       const natFilter = document.getElementById('filterNationality').value;
 
       let visibleCount = 0;
+      let totalAvatars = 0;
+      let totalGifs = 0;
+      let totalCrackships = 0;
 
       personCards.forEach(card => {
         const name = card.querySelector('.folder-name').textContent.toLowerCase();
@@ -318,10 +354,20 @@
         if (natFilter !== 'all' && (card.dataset.nationality || '').toLowerCase() !== natFilter) match = false;
 
         card.style.display = match ? 'flex' : 'none';
-        if (match) visibleCount++;
+        if (match) {
+          visibleCount++;
+          totalAvatars += parseInt(card.dataset.countAvatars || '0', 10);
+          totalGifs += parseInt(card.dataset.countGifs || '0', 10);
+          totalCrackships += parseInt(card.dataset.countCrackships || '0', 10);
+        }
       });
 
-      itemCount.textContent = `${visibleCount} dossier${visibleCount > 1 ? 's' : ''} affiché${visibleCount > 1 ? 's' : ''}`;
+      const footerParts = [`${visibleCount} dossier${visibleCount > 1 ? 's' : ''} affiché${visibleCount > 1 ? 's' : ''}`];
+      if (totalAvatars > 0) footerParts.push(`${totalAvatars.toLocaleString('fr-FR')} avatar${totalAvatars > 1 ? 's' : ''}`);
+      if (totalGifs > 0) footerParts.push(`${totalGifs.toLocaleString('fr-FR')} gif${totalGifs > 1 ? 's' : ''}`);
+      if (totalCrackships > 0) footerParts.push(`${totalCrackships.toLocaleString('fr-FR')} crackship${totalCrackships > 1 ? 's' : ''}`);
+
+      itemCount.textContent = footerParts.join(' • ');
     }
 
     ['searchInput', 'chkAvatars', 'chkGifs', 'chkCrackships', 'filterAge', 'filterGender', 'filterEthnicity', 'filterEthnicityDetail', 'filterNationality']
