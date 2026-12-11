@@ -327,11 +327,11 @@ body {
 }
 
 .person-tooltip {
-  position: absolute;
-  bottom: calc(100% + 4px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: 215px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 220px;
+  max-width: calc(100vw - 16px);
   background-color: var(--tooltip-bg);
   color: var(--tooltip-text);
   border: 1px solid #000000;
@@ -340,12 +340,12 @@ body {
   font-size: 0.75rem;
   text-align: left;
   line-height: 1.35;
-  z-index: 200;
+  z-index: 500;
   pointer-events: none;
   display: none;
 }
 
-.folder-item:hover .person-tooltip {
+.person-tooltip.visible {
   display: block;
 }
 
