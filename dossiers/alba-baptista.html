@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Alba Baptista</title>
+  <title>Alba Baptista — Répertoire</title>
   <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -115,6 +115,12 @@
               totalAllMedia += count;
               meta.textContent = `${count} avatar${count > 1 ? 's' : ''}`;
             }
+          } else if (branch === 'crackships') {
+            const count = doc.querySelectorAll('#gifGrid img').length;
+            if (count > 0) {
+              totalAllMedia += count;
+              meta.textContent = `${count} crackship${count > 1 ? 's' : ''}`;
+            }
           } else {
             const subGalleryLinks = Array.from(doc.querySelectorAll('.folder-item'))
               .map(a => a.getAttribute('href'))
@@ -133,8 +139,7 @@
 
             if (branchTotal > 0) {
               totalAllMedia += branchTotal;
-              const label = branch === 'crackships' ? 'crackship' : 'gif';
-              meta.textContent = `${branchTotal} ${label}${branchTotal > 1 ? 's' : ''}`;
+              meta.textContent = `${branchTotal} gif${branchTotal > 1 ? 's' : ''}`;
             }
           }
         } catch (e) {
@@ -209,7 +214,9 @@
                 bLink.href = bFullUrl;
                 bLink.innerHTML = `<span class="mini-folder"></span><span>${bName}</span>`;
 
-                if (!bType.includes('avatar')) {
+                const hasSubFolders = bType.includes('gif') && !bType.includes('crackship') && !bFullUrl.includes('/galeries/');
+
+                if (hasSubFolders) {
                   const bToggle = document.createElement('button');
                   bToggle.className = 'tree-toggle';
                   bToggle.textContent = '+';
