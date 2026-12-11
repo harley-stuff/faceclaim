@@ -70,7 +70,7 @@
     </div>
   </div>
 
-  <script>
+ <script>
     const themeToggle = document.getElementById('themeToggle');
     function applyTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
@@ -100,7 +100,7 @@
 
       await Promise.all(items.map(async (item) => {
         const meta = item.querySelector('.folder-meta');
-        const branch = item.dataset.branch;
+        const branch = (item.dataset.branch || item.textContent).toLowerCase();
         const targetUrl = new URL(item.getAttribute('href'), window.location.href).href;
         meta.textContent = '';
 
@@ -109,13 +109,13 @@
           if (!res.ok) return;
           const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
 
-          if (branch === 'avatars') {
+          if (branch.includes('avatar')) {
             const count = doc.querySelectorAll('#avatarGrid img').length;
             if (count > 0) {
               totalAllMedia += count;
               meta.textContent = `${count} avatar${count > 1 ? 's' : ''}`;
             }
-          } else if (branch === 'crackships') {
+          } else if (branch.includes('crackship')) {
             const count = doc.querySelectorAll('#gifGrid img').length;
             if (count > 0) {
               totalAllMedia += count;
