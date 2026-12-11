@@ -180,7 +180,36 @@
           ${card.dataset.nationality ? `• Nationalité : ${card.dataset.nationality}<br>` : ''}
           <span class="tooltip-content-info">• Contenu : vérification...</span>
         `;
-        card.appendChild(tooltip);
+        
+card.appendChild(tooltip);
+
+        card.addEventListener('mouseenter', () => {
+          tooltip.classList.add('visible');
+          const cardRect = card.getBoundingClientRect();
+          const tipRect = tooltip.getBoundingClientRect();
+          const margin = 8;
+
+          let left = cardRect.left + (cardRect.width / 2) - (tipRect.width / 2);
+          let top = cardRect.top - tipRect.height - 6;
+
+          if (top < margin) {
+            top = cardRect.bottom + 6;
+          }
+          if (top + tipRect.height > window.innerHeight - margin) {
+            top = window.innerHeight - tipRect.height - margin;
+          }
+          if (left < margin) left = margin;
+          if (left + tipRect.width > window.innerWidth - margin) {
+            left = window.innerWidth - tipRect.width - margin;
+          }
+
+          tooltip.style.left = `${left}px`;
+          tooltip.style.top = `${top}px`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+          tooltip.classList.remove('visible');
+        });
 
         thumbBox.innerHTML = genericUserSVG;
 
