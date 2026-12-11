@@ -11,17 +11,17 @@
   <div class="desktop-window">
     <div class="window-header">
       <div class="toolbar-actions">
-        <button id="sidebarToggle" class="theme-btn" title="Afficher/Masquer l'arborescence">???? Dossiers</button>
+        <button id="sidebarToggle" class="theme-btn" title="Afficher/Masquer l'arborescence">&#128194; Dossiers</button>
       </div>
 
       <nav class="breadcrumb">
-        <a href="../index.html">???? Bureau</a>
+        <a href="../index.html">&#128193; Bureau</a>
         <span>\</span>
         <span>Florence Pugh</span>
       </nav>
 
       <div class="toolbar-actions">
-        <button id="themeToggle" class="theme-btn">???? Mode Nuit</button>
+        <button id="themeToggle" class="theme-btn">&#127769; Mode Nuit</button>
       </div>
     </div>
 
@@ -30,10 +30,10 @@
       <aside class="folder-sidebar" id="folderSidebar">
         <div class="sidebar-title">
           <span>Tous les dossiers</span>
-          <button class="sidebar-close" id="sidebarClose" title="Fermer">✕</button>
+          <button class="sidebar-close" id="sidebarClose" title="Fermer">&#10005;</button>
         </div>
         <div class="tree-view" id="folderTree">
-          <a href="../index.html" class="tree-root">???? Bureau</a>
+          <a href="../index.html" class="tree-root">&#128187; Bureau</a>
           <ul class="tree-list" id="treeRootList">
             <li style="color: var(--text-muted); font-size: 0.8rem;">Chargement...</li>
           </ul>
@@ -66,7 +66,7 @@
 
     <div class="window-footer">
       <span id="itemCount"></span>
-      <a href="../index.html" style="color: inherit; text-decoration: none;">⬅ Retour au bureau</a>
+      <a href="../index.html" style="color: inherit; text-decoration: none;">&#11013; Retour au bureau</a>
     </div>
   </div>
 
@@ -125,11 +125,11 @@
             const metaParts = [];
             if (folderCount > 0) metaParts.push(`${folderCount} dossier${folderCount > 1 ? 's' : ''}`);
             if (branchTotal > 0) metaParts.push(`${branchTotal} gif${branchTotal > 1 ? 's' : ''}`);
-            meta.textContent = metaParts.join(' • ');
+            meta.textContent = metaParts.join(' \u2022 ');
 
             if (folderCount > 0) {
               const listHtml = folderDetails
-                .map(f => `• ${f.title}${f.count > 0 ? ` (${f.count} gif${f.count > 1 ? 's' : ''})` : ''}`)
+                .map(f => `&bull; ${f.title}${f.count > 0 ? ` (${f.count} gif${f.count > 1 ? 's' : ''})` : ''}`)
                 .join('<br>');
               attachSmartTooltip(item, `<strong>Dossiers de GIFs (${folderCount})</strong>${listHtml}`);
             }
@@ -141,7 +141,7 @@
       if (countAvatars > 0) footerParts.push(`${countAvatars.toLocaleString('fr-FR')} avatar${countAvatars > 1 ? 's' : ''}`);
       if (countGifs > 0) footerParts.push(`${countGifs.toLocaleString('fr-FR')} gif${countGifs > 1 ? 's' : ''}`);
       if (countCrackships > 0) footerParts.push(`${countCrackships.toLocaleString('fr-FR')} crackship${countCrackships > 1 ? 's' : ''}`);
-      footerCount.textContent = footerParts.join(' • ');
+      footerCount.textContent = footerParts.join(' \u2022 ');
     }
     countBranchMedia();
   </script>
