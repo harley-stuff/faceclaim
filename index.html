@@ -88,7 +88,7 @@
         <a href="dossiers/adria-arjona.html" class="folder-item"
            data-birth="1992-04-25"
            data-gender="Femme"
-           data-ethnicity="Latinx"
+           data-ethnicity="Latina"
            data-ethnicity-detail="Portoricaine, Guatémaltèque"
            data-nationality="Américaine">
           <div class="person-thumb"></div>
@@ -99,7 +99,7 @@
         <a href="dossiers/alba-baptista.html" class="folder-item"
            data-birth="1997-07-10"
            data-gender="Femme"
-           data-ethnicity="Caucasien.ne"
+           data-ethnicity="Blanche"
            data-ethnicity-detail="Portugaise, Brésilienne"
            data-nationality="Portugaise">
           <div class="person-thumb"></div>
@@ -152,6 +152,10 @@
     const personCards = Array.from(document.querySelectorAll('.folder-item'));
     const itemCount = document.getElementById('itemCount');
 
+    window.addEventListener('scroll', () => {
+      document.querySelectorAll('.person-tooltip.visible').forEach(t => t.classList.remove('visible'));
+    }, true);
+
     async function initIndex() {
       const genders = new Set(), ethnicities = new Set(), ethDetails = new Set(), nationalities = new Set();
 
@@ -180,8 +184,7 @@
           ${card.dataset.nationality ? `• Nationalité : ${card.dataset.nationality}<br>` : ''}
           <span class="tooltip-content-info">• Contenu : vérification...</span>
         `;
-        
-card.appendChild(tooltip);
+        document.body.appendChild(tooltip);
 
         card.addEventListener('mouseenter', () => {
           tooltip.classList.add('visible');
