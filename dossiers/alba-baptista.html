@@ -70,7 +70,7 @@
     </div>
   </div>
 
- <script>
+  <script>
     const themeToggle = document.getElementById('themeToggle');
     function applyTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
@@ -93,10 +93,50 @@
     document.getElementById('sidebarToggle').addEventListener('click', toggleSidebar);
     document.getElementById('sidebarClose').addEventListener('click', toggleSidebar);
 
+    window.addEventListener('scroll', () => {
+      document.querySelectorAll('.person-tooltip.visible').forEach(t => t.classList.remove('visible'));
+    }, true);
+
+    function attachSmartTooltip(triggerEl, htmlContent) {
+      const tooltip = document.createElement('div');
+      tooltip.className = 'person-tooltip';
+      tooltip.innerHTML = htmlContent;
+      document.body.appendChild(tooltip);
+
+      triggerEl.addEventListener('mouseenter', () => {
+        tooltip.classList.add('visible');
+        const cardRect = triggerEl.getBoundingClientRect();
+        const tipRect = tooltip.getBoundingClientRect();
+        const margin = 8;
+
+        let left = cardRect.left + (cardRect.width / 2) - (tipRect.width / 2);
+        let top = cardRect.top - tipRect.height - 6;
+
+        if (top < margin) top = cardRect.bottom + 6;
+        if (top + tipRect.height > window.innerHeight - margin) {
+          top = window.innerHeight - tipRect.height - margin;
+        }
+        if (left < margin) left = margin;
+        if (left + tipRect.width > window.innerWidth - margin) {
+          left = window.innerWidth - tipRect.width - margin;
+        }
+
+        tooltip.style.left = `${left}px`;
+        tooltip.style.top = `${top}px`;
+      });
+
+      triggerEl.addEventListener('mouseleave', () => {
+        tooltip.classList.remove('visible');
+      });
+    }
+
     async function countBranchMedia() {
       const items = Array.from(document.querySelectorAll('.folder-item'));
       const footerCount = document.getElementById('itemCount');
-      let totalAllMedia = 0;
+
+      let countAvatars = 0;
+      let countGifs = 0;
+      let countCrackships = 0;
 
       await Promise.all(items.map(async (item) => {
         const meta = item.querySelector('.folder-meta');
@@ -112,34 +152,48 @@
           if (branch.includes('avatar')) {
             const count = doc.querySelectorAll('#avatarGrid img').length;
             if (count > 0) {
-              totalAllMedia += count;
+              countAvatars = count;
               meta.textContent = `${count} avatar${count > 1 ? 's' : ''}`;
             }
           } else if (branch.includes('crackship')) {
             const count = doc.querySelectorAll('#gifGrid img').length;
             if (count > 0) {
-              totalAllMedia += count;
+              countCrackships = count;
               meta.textContent = `${count} crackship${count > 1 ? 's' : ''}`;
             }
-          } else {
-            const subGalleryLinks = Array.from(doc.querySelectorAll('.folder-item'))
-              .map(a => a.getAttribute('href'))
-              .filter(Boolean);
-
-            let branchTotal = 0;
-            await Promise.all(subGalleryLinks.map(async (relHref) => {
-              try {
-                const galleryUrl = new URL(relHref, targetUrl).href;
-                const gRes = await fetch(galleryUrl);
-                if (!gRes.ok) return;
-                const gDoc = new DOMParser().parseFromString(await gRes.text(), 'text/html');
-                branchTotal += gDoc.querySelectorAll('#gifGrid img').length;
-              } catch (e) {}
+          } else if (branch.includes('gif')) {
+            const subFolderEls = Array.from(doc.querySelectorAll('.folder-item'));
+            const folderDetails = await Promise.all(subFolderEls.map(async (subEl) => {
+              const folderTitle = subEl.querySelector('.folder-name')?.textContent.trim() || 'Dossier';
+              const relHref = subEl.getAttribute('href');
+              let gifCount = 0;
+              if (relHref) {
+                try {
+                  const galleryUrl = new URL(relHref, targetUrl).href;
+                  const gRes = await fetch(galleryUrl);
+                  if (gRes.ok) {
+                    const gDoc = new DOMParser().parseFromString(await gRes.text(), 'text/html');
+                    gifCount = gDoc.querySelectorAll('#gifGrid img').length;
+                  }
+                } catch (e) {}
+              }
+              return { title: folderTitle, count: gifCount };
             }));
 
-            if (branchTotal > 0) {
-              totalAllMedia += branchTotal;
-              meta.textContent = `${branchTotal} gif${branchTotal > 1 ? 's' : ''}`;
+            const folderCount = folderDetails.length;
+            const branchTotal = folderDetails.reduce((sum, f) => sum + f.count, 0);
+            countGifs = branchTotal;
+
+            const metaParts = [];
+            if (folderCount > 0) metaParts.push(`${folderCount} dossier${folderCount > 1 ? 's' : ''}`);
+            if (branchTotal > 0) metaParts.push(`${branchTotal} gif${branchTotal > 1 ? 's' : ''}`);
+            meta.textContent = metaParts.join(' • ');
+
+            if (folderCount > 0) {
+              const listHtml = folderDetails
+                .map(f => `• ${f.title}${f.count > 0 ? ` (${f.count} gif${f.count > 1 ? 's' : ''})` : ''}`)
+                .join('<br>');
+              attachSmartTooltip(item, `<strong>Dossiers de GIFs (${folderCount})</strong>${listHtml}`);
             }
           }
         } catch (e) {
@@ -147,9 +201,12 @@
         }
       }));
 
-      footerCount.textContent = totalAllMedia > 0
-        ? `${totalAllMedia.toLocaleString('fr-FR')} média${totalAllMedia > 1 ? 's' : ''} au total`
-        : '';
+      const footerParts = [];
+      if (countAvatars > 0) footerParts.push(`${countAvatars.toLocaleString('fr-FR')} avatar${countAvatars > 1 ? 's' : ''}`);
+      if (countGifs > 0) footerParts.push(`${countGifs.toLocaleString('fr-FR')} gif${countGifs > 1 ? 's' : ''}`);
+      if (countCrackships > 0) footerParts.push(`${countCrackships.toLocaleString('fr-FR')} crackship${countCrackships > 1 ? 's' : ''}`);
+
+      footerCount.textContent = footerParts.join(' • ');
     }
     countBranchMedia();
 
