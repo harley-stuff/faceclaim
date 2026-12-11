@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gifs — Alba Baptista</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="desktop-window">
+    <div class="window-header">
+      <nav class="breadcrumb">
+        <a href="../index.html">📁 Bureau</a>
+        <span>\</span>
+        <a href="alba-baptista.html">Alba Baptista</a>
+        <span>\</span>
+        <span>Gifs</span>
+      </nav>
+      <div class="toolbar-actions">
+        <input type="text" id="searchInput" class="search-input" placeholder="Filtrer...">
+        <button id="themeToggle" class="theme-btn">🌙 Mode Nuit</button>
+      </div>
+    </div>
+
+    <main class="desktop-grid" id="folderGrid">
+      <a href="../galeries/alba-warrior-nun-s01.html" class="folder-item">
+        <div class="folder-icon gallery"></div>
+        <span class="folder-name">Warrior Nun S01 (2020)</span>
+        <span class="folder-meta">...</span>
+      </a>
+      <a href="../galeries/alba-warrior-nun-s02.html" class="folder-item">
+        <div class="folder-icon gallery"></div>
+        <span class="folder-name">Warrior Nun S02 (2022)</span>
+        <span class="folder-meta">...</span>
+      </a>
+    </main>
+
+    <div class="window-footer">
+      <span id="itemCount">0 dossier</span>
+      <a href="alba-baptista.html" style="color: inherit; text-decoration: none;">⬅ Retour</a>
+    </div>
+  </div>
+  <script>
+    const themeToggle = document.getElementById('themeToggle');
+    function applyTheme(t) { document.documentElement.setAttribute('data-theme', t); themeToggle.textContent = t === 'dark' ? '☀️ Mode Jour' : '🌙 Mode Nuit'; localStorage.setItem('theme', t); }
+    applyTheme(localStorage.getItem('theme') || 'light');
+    themeToggle.addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    const items = Array.from(document.querySelectorAll('.folder-item'));
+    Promise.all(items.map(async item => {
+      try {
+        const res = await fetch(item.getAttribute('href'));
+        const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+        const c = doc.querySelectorAll('#gifGrid img').length;
+        item.querySelector('.folder-meta').textContent = `${c} gif${c > 1 ? 's' : ''}`;
+      } catch (e) { item.querySelector('.folder-meta').textContent = '0 gif'; }
+    }));
+    document.getElementById('itemCount').textContent = `${items.length} dossier${items.length > 1 ? 's' : ''}`;
+    document.getElementById('searchInput').addEventListener('input', e => {
+      const term = e.target.value.toLowerCase();
+      items.forEach(i => i.style.display = i.textContent.toLowerCase().includes(term) ? 'flex' : 'none');
+    });
+  </script>
+</body>
+</html>
