@@ -666,3 +666,57 @@ body {
   .folder-sidebar { width: 100%; }
   .desktop-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
 }
+
+.episode-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 6px 8px 0 8px;
+  background-color: var(--win-bg);
+}
+
+.tab-btn {
+  padding: 4px 10px;
+  background-color: var(--win-bg);
+  color: var(--text-main);
+  font-size: 0.8rem;
+  cursor: pointer;
+  border-top: 2px solid var(--border-light);
+  border-left: 2px solid var(--border-light);
+  border-right: 2px solid var(--border-darker);
+  border-bottom: none;
+  margin-bottom: -2px;
+  position: relative;
+}
+
+.tab-btn.active {
+  font-weight: bold;
+  padding-bottom: 6px;
+  z-index: 2;
+  background-color: var(--win-content);
+}
+
+.desktop-window.has-tabs .explorer-body {
+  margin-top: 0;
+}
+
+.episode-divider {
+  grid-column: 1 / -1;
+  background: linear-gradient(90deg, var(--titlebar-start), var(--titlebar-end));
+  color: var(--titlebar-text);
+  padding: 5px 10px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  border-top: 1px solid var(--border-light);
+  border-left: 1px solid var(--border-light);
+  border-right: 1px solid var(--border-darker);
+  border-bottom: 1px solid var(--border-darker);
+}
+
+.episode-divider:first-child {
+  margin-top: 0;
+}
