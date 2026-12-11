@@ -66,29 +66,8 @@
     </div>
   </div>
 
+<script src="../tree.js"></script>
   <script>
-    const themeToggle = document.getElementById('themeToggle');
-    function applyTheme(theme) {
-      document.documentElement.setAttribute('data-theme', theme);
-      themeToggle.textContent = theme === 'dark' ? '☀️ Mode Jour' : '🌙 Mode Nuit';
-      localStorage.setItem('theme', theme);
-    }
-    applyTheme(localStorage.getItem('theme') || 'light');
-    themeToggle.addEventListener('click', () => {
-      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    });
-
-    const sidebar = document.getElementById('folderSidebar');
-    if (localStorage.getItem('sidebarCollapsed') === 'true') {
-      sidebar.classList.add('collapsed');
-    }
-    function toggleSidebar() {
-      sidebar.classList.toggle('collapsed');
-      localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
-    }
-    document.getElementById('sidebarToggle').addEventListener('click', toggleSidebar);
-    document.getElementById('sidebarClose').addEventListener('click', toggleSidebar);
-
     const items = Array.from(document.querySelectorAll('.folder-item'));
     const itemCount = document.getElementById('itemCount');
     let totalGifs = 0;
@@ -105,151 +84,13 @@
           totalGifs += count;
           meta.textContent = `${count} gif${count > 1 ? 's' : ''}`;
         }
-      } catch (e) {
-        meta.textContent = '';
-      }
+      } catch (e) { meta.textContent = ''; }
     })).then(() => {
       const baseText = `${items.length} dossier${items.length > 1 ? 's' : ''}`;
-      itemCount.textContent = totalGifs > 0
-        ? `${baseText} • ${totalGifs.toLocaleString('fr-FR')} gif${totalGifs > 1 ? 's' : ''} au total`
-        : baseText;
+      itemCount.textContent = totalGifs > 0 ? `${baseText} • ${totalGifs.toLocaleString('fr-FR')} gif${totalGifs > 1 ? 's' : ''} au total` : baseText;
     });
 
-    async function buildFolderTree() {
-      const treeList = document.getElementById('treeRootList');
-      const indexUrl = new URL('../index.html', window.location.href).href;
-      const currentPath = window.location.pathname;
-
-      try {
-        const res = await fetch(indexUrl);
-        if (!res.ok) throw new Error();
-        const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-        const personItems = Array.from(doc.querySelectorAll('.folder-item'));
-
-        treeList.innerHTML = '';
-
-        for (const pItem of personItems) {
-          const name = pItem.querySelector('.folder-name')?.textContent.trim() || 'Dossier';
-          const personFullUrl = new URL(pItem.getAttribute('href'), indexUrl).href;
-          const personPath = new URL(personFullUrl).pathname;
-
-          const li = document.createElement('li');
-          li.className = 'tree-item';
-
-          const row = document.createElement('div');
-          row.className = 'tree-row';
-
-          const toggleBtn = document.createElement('button');
-          toggleBtn.className = 'tree-toggle';
-          toggleBtn.textContent = '+';
-
-          const link = document.createElement('a');
-          link.className = 'tree-link';
-          link.href = personFullUrl;
-          link.innerHTML = `<span class="mini-folder"></span><span>${name}</span>`;
-
-          const subList = document.createElement('ul');
-          subList.className = 'tree-sublist';
-          let loaded = false;
-
-          async function loadPersonBranches() {
-            if (loaded) return;
-            loaded = true;
-            try {
-              const pRes = await fetch(personFullUrl);
-              if (!pRes.ok) return;
-              const pDoc = new DOMParser().parseFromString(await pRes.text(), 'text/html');
-              const branchItems = Array.from(pDoc.querySelectorAll('.folder-item'));
-
-              for (const bItem of branchItems) {
-                const bName = bItem.querySelector('.folder-name')?.textContent.trim() || 'Dossier';
-                const bFullUrl = new URL(bItem.getAttribute('href'), personFullUrl).href;
-                const bPath = new URL(bFullUrl).pathname;
-                const bType = (bItem.dataset.branch || bName).toLowerCase();
-
-                const bLi = document.createElement('li');
-                bLi.className = 'tree-item';
-                const bRow = document.createElement('div');
-                bRow.className = 'tree-row';
-
-                const bLink = document.createElement('a');
-                bLink.className = 'tree-link' + (bPath === currentPath ? ' active' : '');
-                bLink.href = bFullUrl;
-                bLink.innerHTML = `<span class="mini-folder"></span><span>${bName}</span>`;
-
-                if (!bType.includes('avatar')) {
-                  const bToggle = document.createElement('button');
-                  bToggle.className = 'tree-toggle';
-                  bToggle.textContent = '+';
-
-                  const gList = document.createElement('ul');
-                  gList.className = 'tree-sublist';
-                  let gLoaded = false;
-
-                  async function loadGalleries() {
-                    if (gLoaded) return;
-                    gLoaded = true;
-                    try {
-                      const bRes = await fetch(bFullUrl);
-                      if (bRes.ok) {
-                        const bDoc = new DOMParser().parseFromString(await bRes.text(), 'text/html');
-                        bDoc.querySelectorAll('.folder-item').forEach(gItem => {
-                          const gName = gItem.querySelector('.folder-name')?.textContent.trim();
-                          const gUrl = new URL(gItem.getAttribute('href'), bFullUrl).href;
-                          const gLi = document.createElement('li');
-                          gLi.innerHTML = `<div class="tree-row"><a class="tree-link" href="${gUrl}"><span class="mini-folder"></span><span>${gName}</span></a></div>`;
-                          gList.appendChild(gLi);
-                        });
-                      }
-                    } catch (e) {}
-                  }
-
-                  bToggle.addEventListener('click', async () => {
-                    await loadGalleries();
-                    bToggle.textContent = bLi.classList.toggle('open') ? '-' : '+';
-                  });
-
-                  bRow.append(bToggle, bLink);
-                  bLi.append(bRow, gList);
-
-                  if (bPath === currentPath) {
-                    await loadGalleries();
-                    bLi.classList.add('open');
-                    bToggle.textContent = '-';
-                  }
-                } else {
-                  bRow.appendChild(bLink);
-                  bLi.appendChild(bRow);
-                }
-
-                subList.appendChild(bLi);
-              }
-            } catch (e) {}
-          }
-
-          toggleBtn.addEventListener('click', async () => {
-            await loadPersonBranches();
-            toggleBtn.textContent = li.classList.toggle('open') ? '-' : '+';
-          });
-
-          row.append(toggleBtn, link);
-          li.append(row, subList);
-          treeList.appendChild(li);
-
-          const parentBreadcrumb = document.querySelector('.breadcrumb a[href="alba-baptista.html"]');
-          if (parentBreadcrumb && new URL(parentBreadcrumb.href).pathname === personPath) {
-            await loadPersonBranches();
-            li.classList.add('open');
-            toggleBtn.textContent = '-';
-          }
-        }
-      } catch (e) {
-        treeList.innerHTML = '<li style="color: var(--text-muted); font-size: 0.78rem;">Disponible en ligne</li>';
-      }
-    }
-    buildFolderTree();
-
-    document.getElementById('searchInput').addEventListener('input', (e) => {
+    document.getElementById('searchInput')?.addEventListener('input', (e) => {
       const term = e.target.value.toLowerCase();
       let visible = 0;
       items.forEach(item => {
