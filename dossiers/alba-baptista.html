@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alba Baptista — Répertoire</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <div class="desktop-window">
+    <div class="window-header">
+      <nav class="breadcrumb">
+        <a href="../index.html">📁 Bureau</a>
+        <span>\</span>
+        <span>Alba Baptista</span>
+      </nav>
+
+      <div class="toolbar-actions">
+        <button id="themeToggle" class="theme-btn">🌙 Mode Nuit</button>
+      </div>
+    </div>
+
+    <main class="desktop-grid" id="folderGrid">
+      
+      <a href="../galeries/alba-avatars.html" class="folder-item" data-branch="avatars">
+        <div class="folder-icon avatar-folder"></div>
+        <span class="folder-name">Avatars</span>
+        <span class="folder-meta">Galerie 400×640</span>
+      </a>
+
+      <a href="alba-baptista-gifs.html" class="folder-item" data-branch="gifs">
+        <div class="folder-icon"></div>
+        <span class="folder-name">Gifs</span>
+        <span class="folder-meta">Filmographie</span>
+      </a>
+
+      <a href="alba-baptista-crackships.html" class="folder-item" data-branch="crackships">
+        <div class="folder-icon crackship-folder"></div>
+        <span class="folder-name">Crackships</span>
+        <span class="folder-meta">Par célébrité</span>
+      </a>
+
+    </main>
+
+    <div class="window-footer">
+      <span id="itemCount">3 dossiers</span>
+      <a href="../index.html" style="color: inherit; text-decoration: none;">⬅ Retour au bureau</a>
+    </div>
+  </div>
+
+  <script>
+    const themeToggle = document.getElementById('themeToggle');
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      themeToggle.textContent = theme === 'dark' ? '☀️ Mode Jour' : '🌙 Mode Nuit';
+      localStorage.setItem('theme', theme);
+    }
+    applyTheme(localStorage.getItem('theme') || 'light');
+    themeToggle.addEventListener('click', () => {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+  </script>
+
+</body>
+</html>
