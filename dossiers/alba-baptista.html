@@ -10,6 +10,10 @@
 
   <div class="desktop-window">
     <div class="window-header">
+      <div class="toolbar-actions">
+        <button id="sidebarToggle" class="theme-btn" title="Afficher/Masquer l'arborescence">📂 Dossiers</button>
+      </div>
+
       <nav class="breadcrumb">
         <a href="../index.html">📁 Bureau</a>
         <span>\</span>
@@ -21,30 +25,47 @@
       </div>
     </div>
 
-    <main class="desktop-grid" id="folderGrid">
+    <div class="explorer-body">
       
-      <a href="../galeries/alba-baptista-avatars.html" class="folder-item" data-branch="avatars">
-        <div class="folder-icon avatar-folder"></div>
-        <span class="folder-name">Avatars</span>
-        <span class="folder-meta">Galerie 400×640</span>
-      </a>
+      <aside class="folder-sidebar" id="folderSidebar">
+        <div class="sidebar-title">
+          <span>Tous les dossiers</span>
+          <button class="sidebar-close" id="sidebarClose" title="Fermer">✕</button>
+        </div>
+        <div class="tree-view" id="folderTree">
+          <a href="../index.html" class="tree-root">💻 Bureau</a>
+          <ul class="tree-list" id="treeRootList">
+            <li style="color: var(--text-muted); font-size: 0.8rem;">Chargement...</li>
+          </ul>
+        </div>
+      </aside>
 
-      <a href="alba-baptista-gifs.html" class="folder-item" data-branch="gifs">
-        <div class="folder-icon"></div>
-        <span class="folder-name">Gifs</span>
-        <span class="folder-meta">Filmographie</span>
-      </a>
+      <main class="desktop-grid" id="folderGrid">
+        
+        <a href="../galeries/alba-baptista-avatars.html" class="folder-item" data-branch="avatars">
+          <div class="folder-icon avatar-folder"></div>
+          <span class="folder-name">Avatars</span>
+          <span class="folder-meta"></span>
+        </a>
 
-      <a href="alba-baptista-crackships.html" class="folder-item" data-branch="crackships">
-        <div class="folder-icon crackship-folder"></div>
-        <span class="folder-name">Crackships</span>
-        <span class="folder-meta">Par célébrité</span>
-      </a>
+        <a href="alba-baptista-gifs.html" class="folder-item" data-branch="gifs">
+          <div class="folder-icon"></div>
+          <span class="folder-name">Gifs</span>
+          <span class="folder-meta"></span>
+        </a>
 
-    </main>
+        <a href="alba-baptista-crackships.html" class="folder-item" data-branch="crackships">
+          <div class="folder-icon crackship-folder"></div>
+          <span class="folder-name">Crackships</span>
+          <span class="folder-meta"></span>
+        </a>
+
+      </main>
+
+    </div>
 
     <div class="window-footer">
-      <span id="itemCount">3 dossiers</span>
+      <span id="itemCount"></span>
       <a href="../index.html" style="color: inherit; text-decoration: none;">⬅ Retour au bureau</a>
     </div>
   </div>
@@ -60,6 +81,195 @@
     themeToggle.addEventListener('click', () => {
       applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
     });
+
+    const sidebar = document.getElementById('folderSidebar');
+    if (localStorage.getItem('sidebarCollapsed') === 'true') {
+      sidebar.classList.add('collapsed');
+    }
+    function toggleSidebar() {
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+    }
+    document.getElementById('sidebarToggle').addEventListener('click', toggleSidebar);
+    document.getElementById('sidebarClose').addEventListener('click', toggleSidebar);
+
+    async function countBranchMedia() {
+      const items = Array.from(document.querySelectorAll('.folder-item'));
+      const footerCount = document.getElementById('itemCount');
+      let totalAllMedia = 0;
+
+      await Promise.all(items.map(async (item) => {
+        const meta = item.querySelector('.folder-meta');
+        const branch = item.dataset.branch;
+        const targetUrl = new URL(item.getAttribute('href'), window.location.href).href;
+        meta.textContent = '';
+
+        try {
+          const res = await fetch(targetUrl);
+          if (!res.ok) return;
+          const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+
+          if (branch === 'avatars') {
+            const count = doc.querySelectorAll('#avatarGrid img').length;
+            if (count > 0) {
+              totalAllMedia += count;
+              meta.textContent = `${count} avatar${count > 1 ? 's' : ''}`;
+            }
+          } else {
+            const subGalleryLinks = Array.from(doc.querySelectorAll('.folder-item'))
+              .map(a => a.getAttribute('href'))
+              .filter(Boolean);
+
+            let branchTotal = 0;
+            await Promise.all(subGalleryLinks.map(async (relHref) => {
+              try {
+                const galleryUrl = new URL(relHref, targetUrl).href;
+                const gRes = await fetch(galleryUrl);
+                if (!gRes.ok) return;
+                const gDoc = new DOMParser().parseFromString(await gRes.text(), 'text/html');
+                branchTotal += gDoc.querySelectorAll('#gifGrid img').length;
+              } catch (e) {}
+            }));
+
+            if (branchTotal > 0) {
+              totalAllMedia += branchTotal;
+              const label = branch === 'crackships' ? 'crackship' : 'gif';
+              meta.textContent = `${branchTotal} ${label}${branchTotal > 1 ? 's' : ''}`;
+            }
+          }
+        } catch (e) {
+          meta.textContent = '';
+        }
+      }));
+
+      footerCount.textContent = totalAllMedia > 0
+        ? `${totalAllMedia.toLocaleString('fr-FR')} média${totalAllMedia > 1 ? 's' : ''} au total`
+        : '';
+    }
+    countBranchMedia();
+
+    async function buildFolderTree() {
+      const treeList = document.getElementById('treeRootList');
+      const indexUrl = new URL('../index.html', window.location.href).href;
+      const currentPath = window.location.pathname;
+
+      try {
+        const res = await fetch(indexUrl);
+        if (!res.ok) throw new Error();
+        const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+        const personItems = Array.from(doc.querySelectorAll('.folder-item'));
+
+        treeList.innerHTML = '';
+
+        for (const pItem of personItems) {
+          const name = pItem.querySelector('.folder-name')?.textContent.trim() || 'Dossier';
+          const personFullUrl = new URL(pItem.getAttribute('href'), indexUrl).href;
+          const personPath = new URL(personFullUrl).pathname;
+
+          const li = document.createElement('li');
+          li.className = 'tree-item';
+
+          const row = document.createElement('div');
+          row.className = 'tree-row';
+
+          const toggleBtn = document.createElement('button');
+          toggleBtn.className = 'tree-toggle';
+          toggleBtn.textContent = '+';
+
+          const link = document.createElement('a');
+          link.className = 'tree-link' + (personPath === currentPath ? ' active' : '');
+          link.href = personFullUrl;
+          link.innerHTML = `<span class="mini-folder"></span><span>${name}</span>`;
+
+          const subList = document.createElement('ul');
+          subList.className = 'tree-sublist';
+          let loaded = false;
+
+          async function loadPersonBranches() {
+            if (loaded) return;
+            loaded = true;
+            try {
+              const pRes = await fetch(personFullUrl);
+              if (!pRes.ok) return;
+              const pDoc = new DOMParser().parseFromString(await pRes.text(), 'text/html');
+              const branchItems = Array.from(pDoc.querySelectorAll('.folder-item'));
+
+              for (const bItem of branchItems) {
+                const bName = bItem.querySelector('.folder-name')?.textContent.trim() || 'Dossier';
+                const bFullUrl = new URL(bItem.getAttribute('href'), personFullUrl).href;
+                const bType = (bItem.dataset.branch || bName).toLowerCase();
+
+                const bLi = document.createElement('li');
+                bLi.className = 'tree-item';
+                const bRow = document.createElement('div');
+                bRow.className = 'tree-row';
+
+                const bLink = document.createElement('a');
+                bLink.className = 'tree-link';
+                bLink.href = bFullUrl;
+                bLink.innerHTML = `<span class="mini-folder"></span><span>${bName}</span>`;
+
+                if (!bType.includes('avatar')) {
+                  const bToggle = document.createElement('button');
+                  bToggle.className = 'tree-toggle';
+                  bToggle.textContent = '+';
+
+                  const gList = document.createElement('ul');
+                  gList.className = 'tree-sublist';
+                  let gLoaded = false;
+
+                  bToggle.addEventListener('click', async () => {
+                    if (!gLoaded) {
+                      gLoaded = true;
+                      try {
+                        const bRes = await fetch(bFullUrl);
+                        if (bRes.ok) {
+                          const bDoc = new DOMParser().parseFromString(await bRes.text(), 'text/html');
+                          bDoc.querySelectorAll('.folder-item').forEach(gItem => {
+                            const gName = gItem.querySelector('.folder-name')?.textContent.trim();
+                            const gUrl = new URL(gItem.getAttribute('href'), bFullUrl).href;
+                            const gLi = document.createElement('li');
+                            gLi.innerHTML = `<div class="tree-row"><a class="tree-link" href="${gUrl}"><span class="mini-folder"></span><span>${gName}</span></a></div>`;
+                            gList.appendChild(gLi);
+                          });
+                        }
+                      } catch (e) {}
+                    }
+                    bToggle.textContent = bLi.classList.toggle('open') ? '-' : '+';
+                  });
+
+                  bRow.append(bToggle, bLink);
+                  bLi.append(bRow, gList);
+                } else {
+                  bRow.appendChild(bLink);
+                  bLi.appendChild(bRow);
+                }
+
+                subList.appendChild(bLi);
+              }
+            } catch (e) {}
+          }
+
+          toggleBtn.addEventListener('click', async () => {
+            await loadPersonBranches();
+            toggleBtn.textContent = li.classList.toggle('open') ? '-' : '+';
+          });
+
+          row.append(toggleBtn, link);
+          li.append(row, subList);
+          treeList.appendChild(li);
+
+          if (personPath === currentPath) {
+            await loadPersonBranches();
+            li.classList.add('open');
+            toggleBtn.textContent = '-';
+          }
+        }
+      } catch (e) {
+        treeList.innerHTML = '<li style="color: var(--text-muted); font-size: 0.78rem;">Disponible en ligne</li>';
+      }
+    }
+    buildFolderTree();
   </script>
 
 </body>
