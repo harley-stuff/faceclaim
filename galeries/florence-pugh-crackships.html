@@ -11,11 +11,11 @@
   <div class="desktop-window has-tabs">
     <div class="window-header">
       <div class="toolbar-actions">
-        <button id="sidebarToggle" class="theme-btn" title="Afficher/Masquer l'arborescence">???? Dossiers</button>
+        <button id="sidebarToggle" class="theme-btn" title="Afficher/Masquer l'arborescence">&#128194; Dossiers</button>
       </div>
 
       <nav class="breadcrumb">
-        <a href="../index.html">???? Bureau</a>
+        <a href="../index.html">&#128193; Bureau</a>
         <span>\</span>
         <a href="../dossiers/florence-pugh.html">Florence Pugh</a>
         <span>\</span>
@@ -23,7 +23,7 @@
       </nav>
 
       <div class="toolbar-actions">
-        <button id="themeToggle" class="theme-btn">???? Mode Nuit</button>
+        <button id="themeToggle" class="theme-btn">&#127769; Mode Nuit</button>
       </div>
     </div>
 
@@ -34,10 +34,10 @@
       <aside class="folder-sidebar" id="folderSidebar">
         <div class="sidebar-title">
           <span>Tous les dossiers</span>
-          <button class="sidebar-close" id="sidebarClose" title="Fermer">✕</button>
+          <button class="sidebar-close" id="sidebarClose" title="Fermer">&#10005;</button>
         </div>
         <div class="tree-view" id="folderTree">
-          <a href="../index.html" class="tree-root">???? Bureau</a>
+          <a href="../index.html" class="tree-root">&#128187; Bureau</a>
           <ul class="tree-list" id="treeRootList">
             <li style="color: var(--text-muted); font-size: 0.8rem;">Chargement...</li>
           </ul>
@@ -45,6 +45,10 @@
       </aside>
 
       <main class="gif-grid" id="gifGrid">
+        <div class="episode-divider" data-partner="Hailee Steinfeld">Florence Pugh x Hailee Steinfeld</div>
+
+        <div class="episode-divider" data-partner="Lady Gaga">Florence Pugh x Lady Gaga</div>
+
         <div class="episode-divider" data-partner="Havana Rose Liu">Florence Pugh x Havana Rose Liu</div>
 
       </main>
@@ -52,7 +56,7 @@
 
     <div class="window-footer">
       <span id="itemCount">0 crackship</span>
-      <a href="../index.html" style="color: inherit; text-decoration: none;">⬅ Retour au bureau</a>
+      <a href="../index.html" style="color: inherit; text-decoration: none;">&#11013; Retour au bureau</a>
     </div>
   </div>
 
@@ -91,7 +95,7 @@
         btn.textContent = 'Copier le lien';
         btn.onclick = () => {
           navigator.clipboard.writeText(el.src).then(() => {
-            btn.textContent = '✓ Copié !';
+            btn.innerHTML = '&#10003; Copi&eacute; !';
             setTimeout(() => btn.textContent = 'Copier le lien', 1500);
           });
         };
