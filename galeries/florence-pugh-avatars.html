@@ -11,19 +11,19 @@
   <div class="desktop-window">
     <div class="window-header">
       <div class="toolbar-actions">
-        <button id="sidebarToggle" class="theme-btn" title="Afficher/Masquer l'arborescence">???? Dossiers</button>
+        <button id="sidebarToggle" class="theme-btn" title="Afficher/Masquer l'arborescence">&#128194; Dossiers</button>
       </div>
 
       <nav class="breadcrumb">
-        <a href="../index.html">???? Bureau</a>
+        <a href="../index.html">&#128193; Bureau</a>
         <span>\</span>
         <a href="../dossiers/florence-pugh.html">Florence Pugh</a>
         <span>\</span>
-        <span>Avatars (400×640)</span>
+        <span>Avatars (400&times;640)</span>
       </nav>
 
       <div class="toolbar-actions">
-        <button id="themeToggle" class="theme-btn">???? Mode Nuit</button>
+        <button id="themeToggle" class="theme-btn">&#127769; Mode Nuit</button>
       </div>
     </div>
 
@@ -40,10 +40,10 @@
       <aside class="folder-sidebar" id="folderSidebar">
         <div class="sidebar-title">
           <span>Tous les dossiers</span>
-          <button class="sidebar-close" id="sidebarClose" title="Fermer">✕</button>
+          <button class="sidebar-close" id="sidebarClose" title="Fermer">&#10005;</button>
         </div>
         <div class="tree-view" id="folderTree">
-          <a href="../index.html" class="tree-root">???? Bureau</a>
+          <a href="../index.html" class="tree-root">&#128187; Bureau</a>
           <ul class="tree-list" id="treeRootList">
             <li style="color: var(--text-muted); font-size: 0.8rem;">Chargement...</li>
           </ul>
@@ -58,23 +58,23 @@
 
     <div class="window-footer">
       <span id="itemCount">0 avatar</span>
-      <a href="../index.html" style="color: inherit; text-decoration: none;">⬅ Retour au bureau</a>
+      <a href="../index.html" style="color: inherit; text-decoration: none;">&#11013; Retour au bureau</a>
     </div>
   </div>
 
   <div class="win98-modal-overlay" id="previewModal">
     <div class="win98-modal">
       <div class="win98-modal-titlebar">
-        <span id="previewTitle">Aperçu Avatar (400×640)</span>
-        <button class="sidebar-close" id="closeModal" title="Fermer">✕</button>
+        <span id="previewTitle">Aper&ccedil;u Avatar (400&times;640)</span>
+        <button class="sidebar-close" id="closeModal" title="Fermer">&#10005;</button>
       </div>
       <div class="win98-modal-body">
-        <img id="previewImg" src="" alt="Aperçu avatar">
+        <img id="previewImg" src="" alt="Aper&ccedil;u avatar">
         <div class="win98-modal-actions">
-          <button class="theme-btn" id="prevAvatar">◀ Précédent</button>
-          <button class="theme-btn" id="copyAvatarLink">???? Copier le lien</button>
-          <a class="theme-btn" id="openFullAvatar" href="#" target="_blank" style="text-decoration: none;">???? Taille réelle (400×640)</a>
-          <button class="theme-btn" id="nextAvatar">Suivant ▶</button>
+          <button class="theme-btn" id="prevAvatar">&#9664; Pr&eacute;c&eacute;dent</button>
+          <button class="theme-btn" id="copyAvatarLink">&#128203; Copier le lien</button>
+          <a class="theme-btn" id="openFullAvatar" href="#" target="_blank" style="text-decoration: none;">&#128269; Taille r&eacute;elle (400&times;640)</a>
+          <button class="theme-btn" id="nextAvatar">Suivant &#9654;</button>
         </div>
       </div>
     </div>
@@ -159,7 +159,7 @@
       const src = card.querySelector('img').src;
       previewImg.src = src;
       openFullBtn.href = src;
-      previewTitle.textContent = `Aperçu Avatar ${currentIndex + 1} / ${currentVisibleCards.length} — Format 400×640`;
+      previewTitle.textContent = `Aper\u00e7u Avatar ${currentIndex + 1} / ${currentVisibleCards.length} — Format 400\u00d7640`;
     }
 
     document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
@@ -177,8 +177,8 @@
 
     copyBtn.addEventListener('click', () => {
       navigator.clipboard.writeText(previewImg.src).then(() => {
-        copyBtn.textContent = '✓ Lien copié !';
-        setTimeout(() => copyBtn.textContent = '???? Copier le lien', 1500);
+        copyBtn.innerHTML = '&#10003; Lien copi&eacute; !';
+        setTimeout(() => copyBtn.innerHTML = '&#128203; Copier le lien', 1500);
       });
     });
 
