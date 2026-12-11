@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faceclaim</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="desktop-window">
+    <div class="window-header">
+      <div class="toolbar-actions">
+        <button id="sidebarToggle" class="theme-btn">🔍 Filtres</button>
+      </div>
+
+      <nav class="breadcrumb">
+        <span>📁 Bureau</span>
+      </nav>
+
+      <div class="toolbar-actions">
+        <input type="text" id="searchInput" class="search-input" placeholder="Rechercher un nom...">
+        <button id="themeToggle" class="theme-btn">🌙 Mode Nuit</button>
+      </div>
+    </div>
+
+    <div class="explorer-body">
+
+      <aside class="folder-sidebar" id="folderSidebar">
+        <div class="sidebar-title">
+          <span>Filtres du répertoire</span>
+          <button class="sidebar-close" id="sidebarClose">✕</button>
+        </div>
+
+        <div class="filter-panel-content">
+          <div class="filter-group">
+            <div class="filter-group-title">Contenu disponible</div>
+            <label class="win-checkbox"><input type="checkbox" id="chkAvatars"> Avec Avatars</label>
+            <label class="win-checkbox"><input type="checkbox" id="chkGifs"> Avec Gifs</label>
+            <label class="win-checkbox"><input type="checkbox" id="chkCrackships"> Avec Crackships</label>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-group-title">Âge</div>
+            <select id="filterAge" class="win-select">
+              <option value="all">Tous les âges</option>
+              <option value="18-25">18 – 25 ans</option>
+              <option value="26-30">26 – 30 ans</option>
+              <option value="31-40">31 – 40 ans</option>
+              <option value="41+">41 ans et +</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-group-title">Genre</div>
+            <select id="filterGender" class="win-select">
+              <option value="all">Tous les genres</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-group-title">Ethnie</div>
+            <select id="filterEthnicity" class="win-select">
+              <option value="all">Toutes les ethnies</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-group-title">Ethnie détaillée</div>
+            <select id="filterEthnicityDetail" class="win-select">
+              <option value="all">Toutes</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-group-title">Nationalité</div>
+            <select id="filterNationality" class="win-select">
+              <option value="all">Toutes les nationalités</option>
+            </select>
+          </div>
+
+          <button id="resetFilters" class="theme-btn" style="width: 100%;">↺ Réinitialiser les filtres</button>
+        </div>
+      </aside>
+
+      <main class="desktop-grid" id="folderGrid">
+        
+        <a href="dossiers/adria-arjona.html" class="folder-item"
+           data-birth="1992-04-25"
+           data-gender="Femme"
+           data-ethnicity="Latina"
+           data-ethnicity-detail="Portoricaine, Guatémaltèque"
+           data-nationality="Américaine">
+          <div class="person-thumb"></div>
+          <span class="folder-name">Adria Arjona</span>
+          <span class="folder-meta">Chargement...</span>
+        </a>
+
+        <a href="dossiers/alba-baptista.html" class="folder-item"
+           data-birth="1997-07-10"
+           data-gender="Femme"
+           data-ethnicity="Blanche"
+           data-ethnicity-detail="Portugaise, Brésilienne"
+           data-nationality="Portugaise">
+          <div class="person-thumb"></div>
+          <span class="folder-name">Alba Baptista</span>
+          <span class="folder-meta">Chargement...</span>
+        </a>
+
+
+      </main>
+    </div>
+
+    <div class="window-footer">
+      <span id="itemCount">0 dossier</span>
+      <span>GitHub Pages Directory</span>
+    </div>
+  </div>
+
+  <script>
+    const themeToggle = document.getElementById('themeToggle');
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      themeToggle.textContent = theme === 'dark' ? '☀️ Mode Jour' : '🌙 Mode Nuit';
+      localStorage.setItem('theme', theme);
+    }
+    applyTheme(localStorage.getItem('theme') || 'light');
+    themeToggle.addEventListener('click', () => {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    const sidebar = document.getElementById('folderSidebar');
+    function toggleSidebar() { sidebar.classList.toggle('collapsed'); }
+    document.getElementById('sidebarToggle').addEventListener('click', toggleSidebar);
+    document.getElementById('sidebarClose').addEventListener('click', toggleSidebar);
+
+    function calculateAge(birthString) {
+      if (!birthString) return null;
+      const birth = new Date(birthString);
+      const today = new Date();
+      let age = today.getFullYear() - birth.getFullYear();
+      const m = today.getMonth() - birth.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+      return age;
+    }
+
+    const genericUserSVG = `
+      <div class="user-placeholder">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+      </div>`;
+
+    const personCards = Array.from(document.querySelectorAll('.folder-item'));
+    const itemCount = document.getElementById('itemCount');
+
+    async function initIndex() {
+      const genders = new Set(), ethnicities = new Set(), ethDetails = new Set(), nationalities = new Set();
+
+      await Promise.all(personCards.map(async (card) => {
+        const name = card.querySelector('.folder-name').textContent.trim();
+        const thumbBox = card.querySelector('.person-thumb');
+        const metaBox = card.querySelector('.folder-meta');
+        const age = calculateAge(card.dataset.birth);
+        card.dataset.age = age || '';
+
+        if (card.dataset.gender) genders.add(card.dataset.gender);
+        if (card.dataset.ethnicity) ethnicities.add(card.dataset.ethnicity);
+        if (card.dataset.ethnicityDetail) {
+          card.dataset.ethnicityDetail.split(',').forEach(e => ethDetails.add(e.trim()));
+        }
+        if (card.dataset.nationality) nationalities.add(card.dataset.nationality);
+
+        const tooltip = document.createElement('div');
+        tooltip.className = 'person-tooltip';
+        tooltip.innerHTML = `
+          <strong>${name}</strong>
+          ${age ? `• Âge : ${age} ans<br>` : ''}
+          ${card.dataset.gender ? `• Genre : ${card.dataset.gender}<br>` : ''}
+          ${card.dataset.ethnicity ? `• Ethnie : ${card.dataset.ethnicity}<br>` : ''}
+          ${card.dataset.ethnicityDetail ? `• Détail : ${card.dataset.ethnicityDetail}<br>` : ''}
+          ${card.dataset.nationality ? `• Nationalité : ${card.dataset.nationality}<br>` : ''}
+          <span class="tooltip-content-info">• Contenu : vérification...</span>
+        `;
+        card.appendChild(tooltip);
+
+        thumbBox.innerHTML = genericUserSVG;
+
+        try {
+          const personUrl = new URL(card.getAttribute('href'), window.location.href).href;
+          const res = await fetch(personUrl);
+          if (!res.ok) throw new Error();
+          const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+          const subLinks = Array.from(doc.querySelectorAll('.folder-item'));
+
+          let hasAvatars = false, hasGifs = false, hasCrackships = false;
+          const availableBadges = [];
+
+          for (const sub of subLinks) {
+            const type = (sub.dataset.branch || sub.textContent).toLowerCase();
+            const subUrl = new URL(sub.getAttribute('href'), personUrl).href;
+
+            if (type.includes('avatar')) {
+              try {
+                const avRes = await fetch(subUrl);
+                if (avRes.ok) {
+                  const avDoc = new DOMParser().parseFromString(await avRes.text(), 'text/html');
+                  const imgs = Array.from(avDoc.querySelectorAll('#avatarGrid img'));
+                  if (imgs.length > 0) {
+                    hasAvatars = true;
+                    availableBadges.push(`${imgs.length} avatars`);
+                    const randomImg = imgs[Math.floor(Math.random() * imgs.length)];
+                    thumbBox.innerHTML = `<img src="${randomImg.src}" alt="${name}" loading="lazy">`;
+                  }
+                }
+              } catch (e) {}
+            } else if (type.includes('gif')) {
+              hasGifs = true;
+              availableBadges.push('Gifs');
+            } else if (type.includes('crackship')) {
+              hasCrackships = true;
+              availableBadges.push('Crackships');
+            }
+          }
+
+          card.dataset.hasAvatars = hasAvatars;
+          card.dataset.hasGifs = hasGifs;
+          card.dataset.hasCrackships = hasCrackships;
+
+          metaBox.textContent = availableBadges.length > 0 ? availableBadges.join(' • ') : 'Dossier vide';
+          tooltip.querySelector('.tooltip-content-info').textContent = `• Contenu : ${availableBadges.join(', ') || 'Aucun'}`;
+        } catch (e) {
+          metaBox.textContent = 'Ouvrir le dossier';
+          tooltip.querySelector('.tooltip-content-info').textContent = '';
+        }
+      }));
+
+      fillSelect('filterGender', genders);
+      fillSelect('filterEthnicity', ethnicities);
+      fillSelect('filterEthnicityDetail', ethDetails);
+      fillSelect('filterNationality', nationalities);
+
+      applyAllFilters();
+    }
+
+    function fillSelect(id, valuesSet) {
+      const select = document.getElementById(id);
+      Array.from(valuesSet).sort().forEach(val => {
+        const opt = document.createElement('option');
+        opt.value = val.toLowerCase();
+        opt.textContent = val;
+        select.appendChild(opt);
+      });
+    }
+
+    function applyAllFilters() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const reqAvatars = document.getElementById('chkAvatars').checked;
+      const reqGifs = document.getElementById('chkGifs').checked;
+      const reqCrackships = document.getElementById('chkCrackships').checked;
+      const ageFilter = document.getElementById('filterAge').value;
+      const genderFilter = document.getElementById('filterGender').value;
+      const ethFilter = document.getElementById('filterEthnicity').value;
+      const ethDetailFilter = document.getElementById('filterEthnicityDetail').value;
+      const natFilter = document.getElementById('filterNationality').value;
+
+      let visibleCount = 0;
+
+      personCards.forEach(card => {
+        const name = card.querySelector('.folder-name').textContent.toLowerCase();
+        const age = parseInt(card.dataset.age, 10);
+
+        let match = name.includes(search);
+        if (reqAvatars && card.dataset.hasAvatars !== 'true') match = false;
+        if (reqGifs && card.dataset.hasGifs !== 'true') match = false;
+        if (reqCrackships && card.dataset.hasCrackships !== 'true') match = false;
+
+        if (ageFilter !== 'all' && !isNaN(age)) {
+          if (ageFilter === '18-25' && (age < 18 || age > 25)) match = false;
+          if (ageFilter === '26-30' && (age < 26 || age > 30)) match = false;
+          if (ageFilter === '31-40' && (age < 31 || age > 40)) match = false;
+          if (ageFilter === '41+' && age < 41) match = false;
+        }
+
+        if (genderFilter !== 'all' && (card.dataset.gender || '').toLowerCase() !== genderFilter) match = false;
+        if (ethFilter !== 'all' && (card.dataset.ethnicity || '').toLowerCase() !== ethFilter) match = false;
+        if (ethDetailFilter !== 'all' && !(card.dataset.ethnicityDetail || '').toLowerCase().includes(ethDetailFilter)) match = false;
+        if (natFilter !== 'all' && (card.dataset.nationality || '').toLowerCase() !== natFilter) match = false;
+
+        card.style.display = match ? 'flex' : 'none';
+        if (match) visibleCount++;
+      });
+
+      itemCount.textContent = `${visibleCount} dossier${visibleCount > 1 ? 's' : ''} affiché${visibleCount > 1 ? 's' : ''}`;
+    }
+
+    ['searchInput', 'chkAvatars', 'chkGifs', 'chkCrackships', 'filterAge', 'filterGender', 'filterEthnicity', 'filterEthnicityDetail', 'filterNationality']
+      .forEach(id => document.getElementById(id).addEventListener('input', applyAllFilters));
+
+    document.getElementById('resetFilters').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('chkAvatars').checked = false;
+      document.getElementById('chkGifs').checked = false;
+      document.getElementById('chkCrackships').checked = false;
+      document.getElementById('filterAge').value = 'all';
+      document.getElementById('filterGender').value = 'all';
+      document.getElementById('filterEthnicity').value = 'all';
+      document.getElementById('filterEthnicityDetail').value = 'all';
+      document.getElementById('filterNationality').value = 'all';
+      applyAllFilters();
+    });
+
+    initIndex();
+  </script>
+
+</body>
+</html>
