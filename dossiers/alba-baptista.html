@@ -70,73 +70,12 @@
     </div>
   </div>
 
+<script src="../tree.js"></script>
   <script>
-    const themeToggle = document.getElementById('themeToggle');
-    function applyTheme(theme) {
-      document.documentElement.setAttribute('data-theme', theme);
-      themeToggle.textContent = theme === 'dark' ? '☀️ Mode Jour' : '🌙 Mode Nuit';
-      localStorage.setItem('theme', theme);
-    }
-    applyTheme(localStorage.getItem('theme') || 'light');
-    themeToggle.addEventListener('click', () => {
-      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    });
-
-    const sidebar = document.getElementById('folderSidebar');
-    if (localStorage.getItem('sidebarCollapsed') === 'true') {
-      sidebar.classList.add('collapsed');
-    }
-    function toggleSidebar() {
-      sidebar.classList.toggle('collapsed');
-      localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
-    }
-    document.getElementById('sidebarToggle').addEventListener('click', toggleSidebar);
-    document.getElementById('sidebarClose').addEventListener('click', toggleSidebar);
-
-    window.addEventListener('scroll', () => {
-      document.querySelectorAll('.person-tooltip.visible').forEach(t => t.classList.remove('visible'));
-    }, true);
-
-    function attachSmartTooltip(triggerEl, htmlContent) {
-      const tooltip = document.createElement('div');
-      tooltip.className = 'person-tooltip';
-      tooltip.innerHTML = htmlContent;
-      document.body.appendChild(tooltip);
-
-      triggerEl.addEventListener('mouseenter', () => {
-        tooltip.classList.add('visible');
-        const cardRect = triggerEl.getBoundingClientRect();
-        const tipRect = tooltip.getBoundingClientRect();
-        const margin = 8;
-
-        let left = cardRect.left + (cardRect.width / 2) - (tipRect.width / 2);
-        let top = cardRect.top - tipRect.height - 6;
-
-        if (top < margin) top = cardRect.bottom + 6;
-        if (top + tipRect.height > window.innerHeight - margin) {
-          top = window.innerHeight - tipRect.height - margin;
-        }
-        if (left < margin) left = margin;
-        if (left + tipRect.width > window.innerWidth - margin) {
-          left = window.innerWidth - tipRect.width - margin;
-        }
-
-        tooltip.style.left = `${left}px`;
-        tooltip.style.top = `${top}px`;
-      });
-
-      triggerEl.addEventListener('mouseleave', () => {
-        tooltip.classList.remove('visible');
-      });
-    }
-
     async function countBranchMedia() {
       const items = Array.from(document.querySelectorAll('.folder-item'));
       const footerCount = document.getElementById('itemCount');
-
-      let countAvatars = 0;
-      let countGifs = 0;
-      let countCrackships = 0;
+      let countAvatars = 0, countGifs = 0, countCrackships = 0;
 
       await Promise.all(items.map(async (item) => {
         const meta = item.querySelector('.folder-meta');
@@ -169,8 +108,7 @@
               let gifCount = 0;
               if (relHref) {
                 try {
-                  const galleryUrl = new URL(relHref, targetUrl).href;
-                  const gRes = await fetch(galleryUrl);
+                  const gRes = await fetch(new URL(relHref, targetUrl).href);
                   if (gRes.ok) {
                     const gDoc = new DOMParser().parseFromString(await gRes.text(), 'text/html');
                     gifCount = gDoc.querySelectorAll('#gifGrid img').length;
@@ -196,144 +134,16 @@
               attachSmartTooltip(item, `<strong>Dossiers de GIFs (${folderCount})</strong>${listHtml}`);
             }
           }
-        } catch (e) {
-          meta.textContent = '';
-        }
+        } catch (e) { meta.textContent = ''; }
       }));
 
       const footerParts = [];
       if (countAvatars > 0) footerParts.push(`${countAvatars.toLocaleString('fr-FR')} avatar${countAvatars > 1 ? 's' : ''}`);
       if (countGifs > 0) footerParts.push(`${countGifs.toLocaleString('fr-FR')} gif${countGifs > 1 ? 's' : ''}`);
       if (countCrackships > 0) footerParts.push(`${countCrackships.toLocaleString('fr-FR')} crackship${countCrackships > 1 ? 's' : ''}`);
-
       footerCount.textContent = footerParts.join(' • ');
     }
     countBranchMedia();
-
-    async function buildFolderTree() {
-      const treeList = document.getElementById('treeRootList');
-      const indexUrl = new URL('../index.html', window.location.href).href;
-      const currentPath = window.location.pathname;
-
-      try {
-        const res = await fetch(indexUrl);
-        if (!res.ok) throw new Error();
-        const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-        const personItems = Array.from(doc.querySelectorAll('.folder-item'));
-
-        treeList.innerHTML = '';
-
-        for (const pItem of personItems) {
-          const name = pItem.querySelector('.folder-name')?.textContent.trim() || 'Dossier';
-          const personFullUrl = new URL(pItem.getAttribute('href'), indexUrl).href;
-          const personPath = new URL(personFullUrl).pathname;
-
-          const li = document.createElement('li');
-          li.className = 'tree-item';
-
-          const row = document.createElement('div');
-          row.className = 'tree-row';
-
-          const toggleBtn = document.createElement('button');
-          toggleBtn.className = 'tree-toggle';
-          toggleBtn.textContent = '+';
-
-          const link = document.createElement('a');
-          link.className = 'tree-link' + (personPath === currentPath ? ' active' : '');
-          link.href = personFullUrl;
-          link.innerHTML = `<span class="mini-folder"></span><span>${name}</span>`;
-
-          const subList = document.createElement('ul');
-          subList.className = 'tree-sublist';
-          let loaded = false;
-
-          async function loadPersonBranches() {
-            if (loaded) return;
-            loaded = true;
-            try {
-              const pRes = await fetch(personFullUrl);
-              if (!pRes.ok) return;
-              const pDoc = new DOMParser().parseFromString(await pRes.text(), 'text/html');
-              const branchItems = Array.from(pDoc.querySelectorAll('.folder-item'));
-
-              for (const bItem of branchItems) {
-                const bName = bItem.querySelector('.folder-name')?.textContent.trim() || 'Dossier';
-                const bFullUrl = new URL(bItem.getAttribute('href'), personFullUrl).href;
-                const bType = (bItem.dataset.branch || bName).toLowerCase();
-
-                const bLi = document.createElement('li');
-                bLi.className = 'tree-item';
-                const bRow = document.createElement('div');
-                bRow.className = 'tree-row';
-
-                const bLink = document.createElement('a');
-                bLink.className = 'tree-link';
-                bLink.href = bFullUrl;
-                bLink.innerHTML = `<span class="mini-folder"></span><span>${bName}</span>`;
-
-                const hasSubFolders = bType.includes('gif') && !bType.includes('crackship') && !bFullUrl.includes('/galeries/');
-
-                if (hasSubFolders) {
-                  const bToggle = document.createElement('button');
-                  bToggle.className = 'tree-toggle';
-                  bToggle.textContent = '+';
-
-                  const gList = document.createElement('ul');
-                  gList.className = 'tree-sublist';
-                  let gLoaded = false;
-
-                  bToggle.addEventListener('click', async () => {
-                    if (!gLoaded) {
-                      gLoaded = true;
-                      try {
-                        const bRes = await fetch(bFullUrl);
-                        if (bRes.ok) {
-                          const bDoc = new DOMParser().parseFromString(await bRes.text(), 'text/html');
-                          bDoc.querySelectorAll('.folder-item').forEach(gItem => {
-                            const gName = gItem.querySelector('.folder-name')?.textContent.trim();
-                            const gUrl = new URL(gItem.getAttribute('href'), bFullUrl).href;
-                            const gLi = document.createElement('li');
-                            gLi.innerHTML = `<div class="tree-row"><a class="tree-link" href="${gUrl}"><span class="mini-folder"></span><span>${gName}</span></a></div>`;
-                            gList.appendChild(gLi);
-                          });
-                        }
-                      } catch (e) {}
-                    }
-                    bToggle.textContent = bLi.classList.toggle('open') ? '-' : '+';
-                  });
-
-                  bRow.append(bToggle, bLink);
-                  bLi.append(bRow, gList);
-                } else {
-                  bRow.appendChild(bLink);
-                  bLi.appendChild(bRow);
-                }
-
-                subList.appendChild(bLi);
-              }
-            } catch (e) {}
-          }
-
-          toggleBtn.addEventListener('click', async () => {
-            await loadPersonBranches();
-            toggleBtn.textContent = li.classList.toggle('open') ? '-' : '+';
-          });
-
-          row.append(toggleBtn, link);
-          li.append(row, subList);
-          treeList.appendChild(li);
-
-          if (personPath === currentPath) {
-            await loadPersonBranches();
-            li.classList.add('open');
-            toggleBtn.textContent = '-';
-          }
-        }
-      } catch (e) {
-        treeList.innerHTML = '<li style="color: var(--text-muted); font-size: 0.78rem;">Disponible en ligne</li>';
-      }
-    }
-    buildFolderTree();
   </script>
 
 </body>
