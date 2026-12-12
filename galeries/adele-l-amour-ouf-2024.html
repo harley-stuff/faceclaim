@@ -1,0 +1,162 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>L'Amour Ouf (2024) // Adele Exarchopoulos</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <div class="desktop-window has-tabs">
+    <div class="window-header">
+      <div class="toolbar-actions">
+        <button id="sidebarToggle" class="theme-btn" title="Afficher/Masquer l'arborescence">&#128194; Dossiers</button>
+      </div>
+
+      <nav class="breadcrumb">
+        <a href="../index.html">&#128193; Bureau</a>
+        <span>\</span>
+        <a href="../dossiers/adele-exarchopoulos.html">Adele Exarchopoulos</a>
+        <span>\</span>
+        <a href="../dossiers/adele-exarchopoulos-gifs.html">Gifs</a>
+        <span>\</span>
+        <span>L'Amour Ouf (2024)</span>
+      </nav>
+
+      <div class="toolbar-actions">
+        <button id="themeToggle" class="theme-btn">&#127769; Mode Nuit</button>
+      </div>
+    </div>
+
+    <div class="episode-tabs" id="episodeTabs"></div>
+
+    <div class="explorer-body">
+
+      <aside class="folder-sidebar" id="folderSidebar">
+        <div class="sidebar-title">
+          <span>Tous les dossiers</span>
+          <button class="sidebar-close" id="sidebarClose" title="Fermer">&#10005;</button>
+        </div>
+        <div class="tree-view" id="folderTree">
+          <a href="../index.html" class="tree-root">&#128187; Bureau</a>
+          <ul class="tree-list" id="treeRootList">
+            <li style="color: var(--text-muted); font-size: 0.8rem;">Chargement...</li>
+          </ul>
+        </div>
+      </aside>
+
+      <main class="gif-grid" id="gifGrid">
+
+        <div class="episode-divider">Épisode 1</div>
+<img src="https://placehold.co/275x167"> 
+<img src="https://placehold.co/275x167"> 
+
+      </main>
+    </div>
+
+    <div class="window-footer">
+      <span id="itemCount">0 GIF</span>
+      <a href="../index.html" style="color: inherit; text-decoration: none;">&#11013; Retour au bureau</a>
+    </div>
+  </div>
+
+<script src="../tree.js"></script>
+  <script>
+    const grid = document.getElementById('gifGrid');
+    const tabsContainer = document.getElementById('episodeTabs');
+    const itemCount = document.getElementById('itemCount');
+
+    let currentEpisode = 'all';
+    const episodes = [];
+    const episodeCounts = {};
+
+    Array.from(grid.children).forEach(el => {
+      if (el.classList.contains('episode-divider')) {
+        currentEpisode = el.textContent.trim();
+        el.dataset.episode = currentEpisode;
+        episodes.push({ id: currentEpisode, element: el });
+        episodeCounts[currentEpisode] = 0;
+      } else if (el.tagName === 'IMG') {
+        el.setAttribute('loading', 'lazy');
+
+        const card = document.createElement('div');
+        card.className = 'gif-card';
+        card.dataset.episode = currentEpisode;
+        if (episodeCounts[currentEpisode] !== undefined) {
+          episodeCounts[currentEpisode]++;
+        }
+
+        el.parentNode.insertBefore(card, el);
+        card.appendChild(el);
+
+        const btn = document.createElement('button');
+        btn.className = 'copy-btn';
+        btn.textContent = 'Copier le lien';
+        btn.onclick = () => {
+          navigator.clipboard.writeText(el.src).then(() => {
+            btn.textContent = '&#10003; Copié !';
+            setTimeout(() => btn.textContent = 'Copier le lien', 1500);
+          });
+        };
+        card.appendChild(btn);
+      }
+    });
+
+    episodes.forEach(ep => {
+      const count = episodeCounts[ep.id];
+      if (count === 0) {
+        ep.element.style.display = 'none';
+      } else {
+        const badge = document.createElement('span');
+        badge.textContent = `${count} GIF${count > 1 ? 's' : ''}`;
+        ep.element.appendChild(badge);
+      }
+    });
+
+    const totalImages = document.querySelectorAll('.gif-card').length;
+    itemCount.textContent = `${totalImages} GIF${totalImages > 1 ? 's' : ''}`;
+
+    function filterByEpisode(selectedId, clickedBtn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      clickedBtn.classList.add('active');
+
+      let visibleCount = 0;
+      document.querySelectorAll('.episode-divider, .gif-card').forEach(el => {
+        const epId = el.dataset.episode;
+        if (el.classList.contains('episode-divider') && episodeCounts[epId] === 0) {
+          el.style.display = 'none';
+          return;
+        }
+        const show = selectedId === 'all' || epId === selectedId;
+        el.style.display = show ? 'flex' : 'none';
+        if (show && el.classList.contains('gif-card')) visibleCount++;
+      });
+
+      itemCount.textContent = `${visibleCount} GIF${visibleCount > 1 ? 's' : ''}`;
+    }
+
+    const nonEmptyEpisodes = episodes.filter(ep => episodeCounts[ep.id] > 0);
+    if (nonEmptyEpisodes.length > 0) {
+      const allBtn = document.createElement('button');
+      allBtn.className = 'tab-btn active';
+      allBtn.textContent = `Tous (${totalImages})`;
+      allBtn.onclick = () => filterByEpisode('all', allBtn);
+      tabsContainer.appendChild(allBtn);
+
+      nonEmptyEpisodes.forEach(ep => {
+        const btn = document.createElement('button');
+        btn.className = 'tab-btn';
+        const shortLabel = ep.id.split('—')[0].trim();
+        btn.textContent = `${shortLabel} (${episodeCounts[ep.id]})`;
+        btn.title = ep.id;
+        btn.onclick = () => filterByEpisode(ep.id, btn);
+        tabsContainer.appendChild(btn);
+      });
+    } else {
+      tabsContainer.style.display = 'none';
+    }
+  </script>
+
+</body>
+</html>
