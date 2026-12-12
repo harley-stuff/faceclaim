@@ -19,7 +19,7 @@
         <span>\</span>
         <a href="../dossiers/alexa-demie.html">Alexa Demie</a>
         <span>\</span>
-        <span>Avatars (400&#215;640)</span>
+        <span>Avatars (400x640)</span>
       </nav>
 
       <div class="toolbar-actions">
@@ -67,7 +67,7 @@
   <div class="win98-modal-overlay" id="previewModal">
     <div class="win98-modal">
       <div class="win98-modal-titlebar">
-        <span id="previewTitle">Aperçu Avatar (400&#215;640)</span>
+        <span id="previewTitle">Aperçu Avatar (400x640)</span>
         <button class="sidebar-close" id="closeModal" title="Fermer">&#10005;</button>
       </div>
       <div class="win98-modal-body">
@@ -75,7 +75,7 @@
         <div class="win98-modal-actions">
           <button class="theme-btn" id="prevAvatar">&#9664; Précédent</button>
           <button class="theme-btn" id="copyAvatarLink">&#128203; Copier le lien</button>
-          <a class="theme-btn" id="openFullAvatar" href="#" target="_blank" style="text-decoration: none;">&#128269; Taille réelle (400&#215;640)</a>
+          <a class="theme-btn" id="openFullAvatar" href="#" target="_blank" style="text-decoration: none;">&#128269; Taille réelle (400x640)</a>
           <button class="theme-btn" id="nextAvatar">Suivant &#9654;</button>
         </div>
       </div>
@@ -161,7 +161,7 @@
       const src = card.querySelector('img').src;
       previewImg.src = src;
       openFullBtn.href = src;
-      previewTitle.textContent = `Aperçu Avatar ${currentIndex + 1} / ${currentVisibleCards.length} — Format 400&#215;640`;
+      previewTitle.textContent = `Aperçu Avatar ${currentIndex + 1} / ${currentVisibleCards.length} — Format 400x640`;
     }
 
     document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
