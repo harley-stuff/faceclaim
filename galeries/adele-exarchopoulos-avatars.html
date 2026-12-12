@@ -201,7 +201,7 @@
 
     copyBtn.addEventListener('click', () => {
       navigator.clipboard.writeText(previewImg.src).then(() => {
-        copyBtn.textContent = '&#10003; Lien copié !';
+        copyBtn.textContent = '✓ Lien copié !';
         setTimeout(() => copyBtn.textContent = '&#128203; Copier le lien', 1500);
       });
     });
