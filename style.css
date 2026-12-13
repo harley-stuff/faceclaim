@@ -929,21 +929,27 @@ html.in-iframe .copy-btn {
 .desktop-grid.list-view {
   display: flex !important;
   flex-direction: column !important;
-  gap: 2px !important;
-  padding: 8px !important;
+  flex-wrap: wrap !important;
+  align-content: flex-start !important;
+  justify-content: flex-start !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  gap: 2px 18px !important;
+  padding: 10px 14px !important;
 }
 
 .desktop-grid.list-view .folder-item {
-  width: 100% !important;
-  max-width: none !important;
+  width: 220px !important;
+  max-width: 220px !important;
+  height: 22px !important;
   flex-direction: row !important;
   align-items: center !important;
   justify-content: flex-start !important;
   text-align: left !important;
-  padding: 4px 10px !important;
-  gap: 10px !important;
+  padding: 2px 6px !important;
+  gap: 7px !important;
   box-sizing: border-box;
-  border-bottom: 1px solid var(--border-dark);
+  border: none !important;
 }
 
 .desktop-grid.list-view .folder-item:hover {
@@ -951,45 +957,62 @@ html.in-iframe .copy-btn {
   color: var(--selection-text);
 }
 
-.desktop-grid.list-view .folder-item:hover .folder-meta {
-  color: var(--selection-text);
+.desktop-grid.list-view .folder-meta {
+  display: none !important;
 }
 
 .desktop-grid.list-view .folder-icon {
-  width: 24px !important;
-  height: 20px !important;
+  width: 16px !important;
+  height: 13px !important;
   flex-shrink: 0;
   margin-bottom: 0 !important;
+  border-radius: 0 2px 0 0 !important;
+}
+
+.desktop-grid.list-view .folder-icon::before {
+  width: 7px !important;
+  height: 3px !important;
+  top: -3px !important;
 }
 
 .desktop-grid.list-view .folder-icon::after {
-  font-size: 0.45rem !important;
-  padding: 0 2px !important;
+  display: none !important;
 }
 
 .desktop-grid.list-view .person-thumb {
-  width: 28px !important;
-  height: 36px !important;
+  width: 16px !important;
+  height: 13px !important;
   flex-shrink: 0;
   margin-bottom: 0 !important;
+  border: 1px solid #9a7b1c !important;
+  background: linear-gradient(180deg, #ffe97f 0%, #f5c33b 100%) !important;
+  position: relative;
+  overflow: visible !important;
+  box-shadow: none !important;
 }
 
-.desktop-grid.list-view .person-thumb .user-placeholder svg {
-  width: 18px !important;
-  height: 18px !important;
+.desktop-grid.list-view .person-thumb::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: -1px;
+  width: 7px;
+  height: 3px;
+  background-color: #ffe97f;
+  border: 1px solid #9a7b1c;
+  border-bottom: none;
+}
+
+.desktop-grid.list-view .person-thumb img,
+.desktop-grid.list-view .person-thumb .user-placeholder {
+  display: none !important;
 }
 
 .desktop-grid.list-view .folder-name {
   flex: 1;
-  font-size: 0.88rem !important;
+  font-size: 0.84rem !important;
+  line-height: 1.2 !important;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.desktop-grid.list-view .folder-meta {
-  margin-left: auto;
-  font-size: 0.78rem !important;
-  white-space: nowrap;
-  flex-shrink: 0;
 }
