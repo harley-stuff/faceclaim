@@ -840,3 +840,70 @@ body {
   height: calc(100vh - 128px);
   max-height: calc(100vh - 128px);
 }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+.desktop-window {
+  height: 100vh;
+  max-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.window-header,
+.episode-tabs,
+.window-footer {
+  flex-shrink: 0;
+}
+
+.explorer-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.folder-sidebar {
+  height: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.folder-sidebar.collapsed {
+  display: none;
+}
+
+.folder-sidebar .sidebar-title {
+  flex-shrink: 0; 
+}
+
+.folder-sidebar .tree-view,
+.folder-sidebar .filter-panel-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+
+.explorer-body .desktop-grid,
+.explorer-body .gif-grid,
+.explorer-body .avatar-grid {
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  align-content: start; 
+  box-sizing: border-box;
+}
