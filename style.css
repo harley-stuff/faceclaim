@@ -194,10 +194,6 @@ body {
   flex-direction: column;
 }
 
-.folder-sidebar.collapsed {
-  display: none;
-}
-
 .sidebar-title {
   background: linear-gradient(90deg, var(--titlebar-start), var(--titlebar-end));
   color: var(--titlebar-text);
@@ -881,7 +877,7 @@ html, body {
 }
 
 .folder-sidebar.collapsed {
-  display: none;
+  display: none !important;
 }
 
 .folder-sidebar .sidebar-title {
