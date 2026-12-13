@@ -13,6 +13,21 @@ if (themeToggle) {
   });
 }
 
+const viewToggle = document.getElementById('viewToggle');
+const folderGrid = document.getElementById('folderGrid');
+if (viewToggle && folderGrid) {
+  function applyFolderView(view) {
+    const isList = view === 'list';
+    folderGrid.classList.toggle('list-view', isList);
+    viewToggle.textContent = isList ? '⊞ Icônes' : '☰ Liste';
+    localStorage.setItem('folderView', view);
+  }
+  applyFolderView(localStorage.getItem('folderView') || 'grid');
+  viewToggle.addEventListener('click', () => {
+    applyFolderView(folderGrid.classList.contains('list-view') ? 'grid' : 'list');
+  });
+}
+
 let isIframe = false;
 try {
   isIframe = window.self !== window.top;
