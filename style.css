@@ -904,12 +904,24 @@ html, body {
   box-sizing: border-box;
 }
 
-html.in-iframe .gif-card img {
-  zoom: 0.75;
-  max-width: 100%;
-  height: auto;
+html.in-iframe .gif-grid {
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)) !important;
+  gap: 8px !important;
+  padding: 8px !important;
 }
 
-html.in-iframe .gif-grid {
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+html.in-iframe .gif-card {
+  padding: 4px !important;
+}
+
+html.in-iframe .gif-card img {
+  zoom: normal !important;
+  width: 100% !important;
+  height: auto !important;
+  display: block;
+}
+
+html.in-iframe .copy-btn {
+  font-size: 0.72rem !important;
+  padding: 2px 4px !important;
 }
