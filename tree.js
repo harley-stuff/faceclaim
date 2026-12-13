@@ -13,28 +13,27 @@ if (themeToggle) {
   });
 }
 
-const isIframe = window.self !== window.top;
+let isIframe = false;
+try {
+  isIframe = window.self !== window.top;
+} catch (e) {
+  isIframe = true;
+}
+
 if (isIframe) {
   document.documentElement.classList.add('in-iframe');
 }
 
 const sidebar = document.getElementById('folderSidebar');
 if (sidebar) {
-  const storedState = isIframe
-    ? sessionStorage.getItem('iframeSidebarCollapsed')
-    : localStorage.getItem('sidebarCollapsed');
-
-  if (isIframe ? storedState !== 'false' : storedState === 'true') {
+  if (isIframe || localStorage.getItem('sidebarCollapsed') === 'true') {
     sidebar.classList.add('collapsed');
   }
 
   function toggleSidebar() {
     sidebar.classList.toggle('collapsed');
-    const isCollapsed = sidebar.classList.contains('collapsed');
-    if (isIframe) {
-      sessionStorage.setItem('iframeSidebarCollapsed', isCollapsed);
-    } else {
-      localStorage.setItem('sidebarCollapsed', isCollapsed);
+    if (!isIframe) {
+      localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
     }
   }
 
