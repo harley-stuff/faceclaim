@@ -21,6 +21,7 @@
       <div class="toolbar-actions">
         <input type="text" id="searchInput" class="search-input" placeholder="Rechercher un nom...">
         <button id="themeToggle" class="theme-btn">🌙 Mode Nuit</button>
+        <button id="viewToggle" class="theme-btn" title="Changer l'affichage des dossiers">☰ Liste</button>
       </div>
     </div>
 
@@ -282,6 +283,21 @@
     themeToggle.addEventListener('click', () => {
       applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
     });
+
+  const viewToggle = document.getElementById('viewToggle');
+const folderGrid = document.getElementById('folderGrid');
+if (viewToggle && folderGrid) {
+  function applyFolderView(view) {
+    const isList = view === 'list';
+    folderGrid.classList.toggle('list-view', isList);
+    viewToggle.textContent = isList ? '⊞ Icônes' : '☰ Liste';
+    localStorage.setItem('folderView', view);
+  }
+  applyFolderView(localStorage.getItem('folderView') || 'grid');
+  viewToggle.addEventListener('click', () => {
+    applyFolderView(folderGrid.classList.contains('list-view') ? 'grid' : 'list');
+  });
+}
 
     let isIframe = false;
     try {
