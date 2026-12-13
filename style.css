@@ -805,3 +805,38 @@ body {
   background-color: var(--selection-bg);
   color: var(--selection-text);
 }
+
+.explorer-body {
+  align-items: flex-start;
+}
+
+#folderSidebar:has(#folderTree) {
+  position: sticky;
+  top: 8px;
+  height: calc(100vh - 96px); 
+  max-height: calc(100vh - 96px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+#folderSidebar:has(#folderTree).collapsed {
+  display: none;
+}
+
+#folderSidebar:has(#folderTree) .sidebar-title {
+  flex-shrink: 0;
+}
+
+#folderSidebar:has(#folderTree) .tree-view {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+
+.desktop-window.has-tabs #folderSidebar:has(#folderTree) {
+  height: calc(100vh - 128px);
+  max-height: calc(100vh - 128px);
+}
