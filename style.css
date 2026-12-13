@@ -907,3 +907,13 @@ html, body {
   align-content: start; 
   box-sizing: border-box;
 }
+
+html.in-iframe .gif-card img {
+  zoom: 0.75;
+  max-width: 100%;
+  height: auto;
+}
+
+html.in-iframe .gif-grid {
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+}
