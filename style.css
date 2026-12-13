@@ -925,3 +925,71 @@ html.in-iframe .copy-btn {
   font-size: 0.72rem !important;
   padding: 2px 4px !important;
 }
+
+.desktop-grid.list-view {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  padding: 8px !important;
+}
+
+.desktop-grid.list-view .folder-item {
+  width: 100% !important;
+  max-width: none !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  padding: 4px 10px !important;
+  gap: 10px !important;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--border-dark);
+}
+
+.desktop-grid.list-view .folder-item:hover {
+  background-color: var(--selection-bg);
+  color: var(--selection-text);
+}
+
+.desktop-grid.list-view .folder-item:hover .folder-meta {
+  color: var(--selection-text);
+}
+
+.desktop-grid.list-view .folder-icon {
+  width: 24px !important;
+  height: 20px !important;
+  flex-shrink: 0;
+  margin-bottom: 0 !important;
+}
+
+.desktop-grid.list-view .folder-icon::after {
+  font-size: 0.45rem !important;
+  padding: 0 2px !important;
+}
+
+.desktop-grid.list-view .person-thumb {
+  width: 28px !important;
+  height: 36px !important;
+  flex-shrink: 0;
+  margin-bottom: 0 !important;
+}
+
+.desktop-grid.list-view .person-thumb .user-placeholder svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+.desktop-grid.list-view .folder-name {
+  flex: 1;
+  font-size: 0.88rem !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.desktop-grid.list-view .folder-meta {
+  margin-left: auto;
+  font-size: 0.78rem !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
