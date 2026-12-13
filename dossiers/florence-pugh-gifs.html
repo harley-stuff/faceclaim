@@ -201,7 +201,7 @@
       } catch (e) { meta.textContent = ''; }
     })).then(() => {
       const baseText = `${items.length} dossier${items.length > 1 ? 's' : ''}`;
-      itemCount.textContent = totalGifs > 0 ? `${baseText} \u2022; ${totalGifs.toLocaleString('fr-FR')} gif${totalGifs > 1 ? 's' : ''} au total` : baseText;
+      itemCount.textContent = totalGifs > 0 ? `${baseText} • ${totalGifs.toLocaleString('fr-FR')} gif${totalGifs > 1 ? 's' : ''} au total` : baseText;
     });
 
     document.getElementById('searchInput')?.addEventListener('input', (e) => {
