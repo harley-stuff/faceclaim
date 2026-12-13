@@ -720,3 +720,88 @@ body {
 .episode-divider:first-child {
   margin-top: 0;
 }
+
+.win-multiselect {
+  position: relative;
+  width: 100%;
+}
+
+.win-multiselect-btn {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 6px;
+  background-color: var(--win-content);
+  color: var(--text-main);
+  font-size: 0.82rem;
+  text-align: left;
+  cursor: pointer;
+  border-top: 2px solid var(--border-dark);
+  border-left: 2px solid var(--border-dark);
+  border-right: 2px solid var(--border-light);
+  border-bottom: 2px solid var(--border-light);
+}
+
+.win-multiselect-btn::after {
+  content: '▼';
+  font-size: 0.65rem;
+  padding: 2px 4px;
+  margin-left: 6px;
+  background-color: var(--win-bg);
+  color: var(--text-main);
+  border-top: 1px solid var(--border-light);
+  border-left: 1px solid var(--border-light);
+  border-right: 1px solid var(--border-darker);
+  border-bottom: 1px solid var(--border-darker);
+}
+
+.win-multiselect-panel {
+  display: none;
+  flex-direction: column;
+  margin-top: 2px;
+  background-color: var(--win-content);
+  border-top: 2px solid var(--border-dark);
+  border-left: 2px solid var(--border-dark);
+  border-right: 2px solid var(--border-light);
+  border-bottom: 2px solid var(--border-light);
+  padding: 4px;
+}
+
+.win-multiselect.open .win-multiselect-panel {
+  display: flex;
+}
+
+.win-multiselect-search {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 4px;
+  padding: 2px 5px;
+  font-size: 0.78rem;
+  background-color: var(--win-content);
+  color: var(--text-main);
+  border-top: 1px solid var(--border-dark);
+  border-left: 1px solid var(--border-dark);
+  border-right: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.win-multiselect-list {
+  max-height: 130px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.win-multiselect-list .win-checkbox {
+  font-size: 0.8rem;
+  padding: 2px 3px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.win-multiselect-list .win-checkbox:hover {
+  background-color: var(--selection-bg);
+  color: var(--selection-text);
+}
