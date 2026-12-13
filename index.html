@@ -58,25 +58,37 @@
             </select>
           </div>
 
-          <div class="filter-group">
+<div class="filter-group">
             <div class="filter-group-title">Ethnie</div>
-            <select id="filterEthnicity" class="win-select">
-              <option value="all">Toutes les ethnies</option>
-            </select>
+            <div class="win-multiselect" id="msEthnicity" data-default="Toutes les ethnies">
+              <button type="button" class="win-multiselect-btn">Toutes les ethnies</button>
+              <div class="win-multiselect-panel">
+                <input type="text" class="win-multiselect-search" placeholder="Filtrer...">
+                <div class="win-multiselect-list"></div>
+              </div>
+            </div>
           </div>
 
           <div class="filter-group">
             <div class="filter-group-title">Ethnie détaillée</div>
-            <select id="filterEthnicityDetail" class="win-select">
-              <option value="all">Toutes</option>
-            </select>
+            <div class="win-multiselect" id="msEthnicityDetail" data-default="Toutes">
+              <button type="button" class="win-multiselect-btn">Toutes</button>
+              <div class="win-multiselect-panel">
+                <input type="text" class="win-multiselect-search" placeholder="Filtrer...">
+                <div class="win-multiselect-list"></div>
+              </div>
+            </div>
           </div>
 
           <div class="filter-group">
             <div class="filter-group-title">Nationalité</div>
-            <select id="filterNationality" class="win-select">
-              <option value="all">Toutes les nationalités</option>
-            </select>
+            <div class="win-multiselect" id="msNationality" data-default="Toutes les nationalités">
+              <button type="button" class="win-multiselect-btn">Toutes les nationalités</button>
+              <div class="win-multiselect-panel">
+                <input type="text" class="win-multiselect-search" placeholder="Filtrer...">
+                <div class="win-multiselect-list"></div>
+              </div>
+            </div>
           </div>
 
           <button id="resetFilters" class="theme-btn" style="width: 100%;">↺ Réinitialiser les filtres</button>
@@ -248,7 +260,7 @@
     </div>
   </div>
 
-  <script>
+<script>
     const themeToggle = document.getElementById('themeToggle');
     function applyTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
@@ -287,6 +299,68 @@
       document.querySelectorAll('.person-tooltip.visible').forEach(t => t.classList.remove('visible'));
     }, true);
 
+    function initMultiSelect(containerId, valuesSet) {
+      const container = document.getElementById(containerId);
+      const btn = container.querySelector('.win-multiselect-btn');
+      const searchInput = container.querySelector('.win-multiselect-search');
+      const list = container.querySelector('.win-multiselect-list');
+
+      btn.addEventListener('click', () => {
+        container.classList.toggle('open');
+      });
+
+      searchInput.addEventListener('input', () => {
+        const term = searchInput.value.toLowerCase();
+        list.querySelectorAll('.win-checkbox').forEach(lbl => {
+          lbl.style.display = lbl.textContent.toLowerCase().includes(term) ? 'flex' : 'none';
+        });
+      });
+
+      list.innerHTML = '';
+      Array.from(valuesSet).sort((a, b) => a.localeCompare(b, 'fr')).forEach(val => {
+        const label = document.createElement('label');
+        label.className = 'win-checkbox';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.value = val.toLowerCase();
+
+        cb.addEventListener('change', () => {
+          updateMultiSelectLabel(container);
+          applyAllFilters();
+        });
+
+        label.append(cb, document.createTextNode(' ' + val));
+        list.appendChild(label);
+      });
+    }
+
+    function updateMultiSelectLabel(container) {
+      const btn = container.querySelector('.win-multiselect-btn');
+      const checked = Array.from(container.querySelectorAll('input[type="checkbox"]:checked'));
+      if (checked.length === 0) {
+        btn.textContent = container.dataset.default;
+      } else if (checked.length === 1) {
+        btn.textContent = checked[0].parentElement.textContent.trim();
+      } else {
+        btn.textContent = `${checked.length} sélectionnée${checked.length > 1 ? 's' : ''}`;
+      }
+    }
+
+    function getCheckedValues(containerId) {
+      return Array.from(document.querySelectorAll(`#${containerId} input[type="checkbox"]:checked`))
+        .map(cb => cb.value);
+    }
+
+    function fillSelect(id, valuesSet) {
+      const select = document.getElementById(id);
+      Array.from(valuesSet).sort((a, b) => a.localeCompare(b, 'fr')).forEach(val => {
+        const opt = document.createElement('option');
+        opt.value = val.toLowerCase();
+        opt.textContent = val;
+        select.appendChild(opt);
+      });
+    }
+
     async function initIndex() {
       const genders = new Set(), ethnicities = new Set(), ethDetails = new Set(), nationalities = new Set();
 
@@ -301,16 +375,16 @@
         card.dataset.countGifs = '0';
         card.dataset.countCrackships = '0';
 
-        if (card.dataset.gender) genders.add(card.dataset.gender);
+        if (card.dataset.gender) genders.add(card.dataset.gender.trim());
         if (card.dataset.ethnicity) {
-  card.dataset.ethnicity.split(',').forEach(e => {
-    if (e.trim()) ethnicities.add(e.trim());
-  });
-}
-        if (card.dataset.ethnicityDetail) {
-          card.dataset.ethnicityDetail.split(',').forEach(e => ethDetails.add(e.trim()));
+          card.dataset.ethnicity.split(',').forEach(e => { if (e.trim()) ethnicities.add(e.trim()); });
         }
-        if (card.dataset.nationality) nationalities.add(card.dataset.nationality);
+        if (card.dataset.ethnicityDetail) {
+          card.dataset.ethnicityDetail.split(',').forEach(e => { if (e.trim()) ethDetails.add(e.trim()); });
+        }
+        if (card.dataset.nationality) {
+          card.dataset.nationality.split(',').forEach(n => { if (n.trim()) nationalities.add(n.trim()); });
+        }
 
         const tooltip = document.createElement('div');
         tooltip.className = 'person-tooltip';
@@ -334,9 +408,7 @@
           let left = cardRect.left + (cardRect.width / 2) - (tipRect.width / 2);
           let top = cardRect.top - tipRect.height - 6;
 
-          if (top < margin) {
-            top = cardRect.bottom + 6;
-          }
+          if (top < margin) top = cardRect.bottom + 6;
           if (top + tipRect.height > window.innerHeight - margin) {
             top = window.innerHeight - tipRect.height - margin;
           }
@@ -435,21 +507,11 @@
       }));
 
       fillSelect('filterGender', genders);
-      fillSelect('filterEthnicity', ethnicities);
-      fillSelect('filterEthnicityDetail', ethDetails);
-      fillSelect('filterNationality', nationalities);
+      initMultiSelect('msEthnicity', ethnicities);
+      initMultiSelect('msEthnicityDetail', ethDetails);
+      initMultiSelect('msNationality', nationalities);
 
       applyAllFilters();
-    }
-
-    function fillSelect(id, valuesSet) {
-      const select = document.getElementById(id);
-      Array.from(valuesSet).sort().forEach(val => {
-        const opt = document.createElement('option');
-        opt.value = val.toLowerCase();
-        opt.textContent = val;
-        select.appendChild(opt);
-      });
     }
 
     function applyAllFilters() {
@@ -459,9 +521,10 @@
       const reqCrackships = document.getElementById('chkCrackships').checked;
       const ageFilter = document.getElementById('filterAge').value;
       const genderFilter = document.getElementById('filterGender').value;
-      const ethFilter = document.getElementById('filterEthnicity').value;
-      const ethDetailFilter = document.getElementById('filterEthnicityDetail').value;
-      const natFilter = document.getElementById('filterNationality').value;
+
+      const selectedEthnicities = getCheckedValues('msEthnicity');
+      const selectedEthDetails = getCheckedValues('msEthnicityDetail');
+      const selectedNationalities = getCheckedValues('msNationality');
 
       let visibleCount = 0;
       let totalAvatars = 0;
@@ -484,15 +547,22 @@
           if (ageFilter === '41+' && age < 41) match = false;
         }
 
-        if (genderFilter !== 'all' && (card.dataset.gender || '').toLowerCase() !== genderFilter) match = false;
-        if (ethFilter !== 'all') {
-  const cardEthnicities = (card.dataset.ethnicity || '')
-    .split(',')
-    .map(e => e.trim().toLowerCase());
-  if (!cardEthnicities.includes(ethFilter)) match = false;
-}
-        if (ethDetailFilter !== 'all' && !(card.dataset.ethnicityDetail || '').toLowerCase().includes(ethDetailFilter)) match = false;
-        if (natFilter !== 'all' && (card.dataset.nationality || '').toLowerCase() !== natFilter) match = false;
+        if (genderFilter !== 'all' && (card.dataset.gender || '').trim().toLowerCase() !== genderFilter) match = false;
+
+        if (selectedEthnicities.length > 0) {
+          const cardVals = (card.dataset.ethnicity || '').split(',').map(v => v.trim().toLowerCase());
+          if (!selectedEthnicities.some(sel => cardVals.includes(sel))) match = false;
+        }
+
+        if (selectedEthDetails.length > 0) {
+          const cardVals = (card.dataset.ethnicityDetail || '').split(',').map(v => v.trim().toLowerCase());
+          if (!selectedEthDetails.some(sel => cardVals.includes(sel))) match = false;
+        }
+
+        if (selectedNationalities.length > 0) {
+          const cardVals = (card.dataset.nationality || '').split(',').map(v => v.trim().toLowerCase());
+          if (!selectedNationalities.some(sel => cardVals.includes(sel))) match = false;
+        }
 
         card.style.display = match ? 'flex' : 'none';
         if (match) {
@@ -511,7 +581,7 @@
       itemCount.textContent = footerParts.join(' • ');
     }
 
-    ['searchInput', 'chkAvatars', 'chkGifs', 'chkCrackships', 'filterAge', 'filterGender', 'filterEthnicity', 'filterEthnicityDetail', 'filterNationality']
+    ['searchInput', 'chkAvatars', 'chkGifs', 'chkCrackships', 'filterAge', 'filterGender']
       .forEach(id => document.getElementById(id).addEventListener('input', applyAllFilters));
 
     document.getElementById('resetFilters').addEventListener('click', () => {
@@ -521,9 +591,15 @@
       document.getElementById('chkCrackships').checked = false;
       document.getElementById('filterAge').value = 'all';
       document.getElementById('filterGender').value = 'all';
-      document.getElementById('filterEthnicity').value = 'all';
-      document.getElementById('filterEthnicityDetail').value = 'all';
-      document.getElementById('filterNationality').value = 'all';
+
+      ['msEthnicity', 'msEthnicityDetail', 'msNationality'].forEach(id => {
+        const container = document.getElementById(id);
+        container.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+        container.querySelector('.win-multiselect-search').value = '';
+        container.querySelectorAll('.win-checkbox').forEach(lbl => lbl.style.display = 'flex');
+        updateMultiSelectLabel(container);
+      });
+
       applyAllFilters();
     });
 
