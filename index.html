@@ -302,7 +302,11 @@
         card.dataset.countCrackships = '0';
 
         if (card.dataset.gender) genders.add(card.dataset.gender);
-        if (card.dataset.ethnicity) ethnicities.add(card.dataset.ethnicity);
+        if (card.dataset.ethnicity) {
+  card.dataset.ethnicity.split(',').forEach(e => {
+    if (e.trim()) ethnicities.add(e.trim());
+  });
+}
         if (card.dataset.ethnicityDetail) {
           card.dataset.ethnicityDetail.split(',').forEach(e => ethDetails.add(e.trim()));
         }
@@ -481,7 +485,12 @@
         }
 
         if (genderFilter !== 'all' && (card.dataset.gender || '').toLowerCase() !== genderFilter) match = false;
-        if (ethFilter !== 'all' && (card.dataset.ethnicity || '').toLowerCase() !== ethFilter) match = false;
+        if (ethFilter !== 'all') {
+  const cardEthnicities = (card.dataset.ethnicity || '')
+    .split(',')
+    .map(e => e.trim().toLowerCase());
+  if (!cardEthnicities.includes(ethFilter)) match = false;
+}
         if (ethDetailFilter !== 'all' && !(card.dataset.ethnicityDetail || '').toLowerCase().includes(ethDetailFilter)) match = false;
         if (natFilter !== 'all' && (card.dataset.nationality || '').toLowerCase() !== natFilter) match = false;
 
