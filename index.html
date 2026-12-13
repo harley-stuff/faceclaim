@@ -283,8 +283,25 @@
       applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
     });
 
+    let isIframe = false;
+    try {
+      isIframe = window.self !== window.top;
+    } catch (e) {
+      isIframe = true;
+    }
+
+    if (isIframe) {
+      document.documentElement.classList.add('in-iframe');
+    }
+
     const sidebar = document.getElementById('folderSidebar');
-    function toggleSidebar() { sidebar.classList.toggle('collapsed'); }
+    if (isIframe && sidebar) {
+      sidebar.classList.add('collapsed');
+    }
+
+    function toggleSidebar() {
+      sidebar.classList.toggle('collapsed');
+    }
     document.getElementById('sidebarToggle').addEventListener('click', toggleSidebar);
     document.getElementById('sidebarClose').addEventListener('click', toggleSidebar);
 
