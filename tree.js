@@ -13,15 +13,31 @@ if (themeToggle) {
   });
 }
 
+const isIframe = window.self !== window.top;
+if (isIframe) {
+  document.documentElement.classList.add('in-iframe');
+}
+
 const sidebar = document.getElementById('folderSidebar');
 if (sidebar) {
-  if (localStorage.getItem('sidebarCollapsed') === 'true') {
+  const storedState = isIframe
+    ? sessionStorage.getItem('iframeSidebarCollapsed')
+    : localStorage.getItem('sidebarCollapsed');
+
+  if (isIframe ? storedState !== 'false' : storedState === 'true') {
     sidebar.classList.add('collapsed');
   }
+
   function toggleSidebar() {
     sidebar.classList.toggle('collapsed');
-    localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+    const isCollapsed = sidebar.classList.contains('collapsed');
+    if (isIframe) {
+      sessionStorage.setItem('iframeSidebarCollapsed', isCollapsed);
+    } else {
+      localStorage.setItem('sidebarCollapsed', isCollapsed);
+    }
   }
+
   document.getElementById('sidebarToggle')?.addEventListener('click', toggleSidebar);
   document.getElementById('sidebarClose')?.addEventListener('click', toggleSidebar);
 }
@@ -148,7 +164,15 @@ async function buildFolderTree() {
                   const bRes = await fetch(bFullUrl);
                   if (bRes.ok) {
                     const bDoc = new DOMParser().parseFromString(await bRes.text(), 'text/html');
-                    bDoc.querySelectorAll('.folder-item').forEach(gItem => {
+                    const sortedGalleries = Array.from(bDoc.querySelectorAll('.folder-item')).sort((a, b) =>
+                      a.querySelector('.folder-name').textContent.trim().localeCompare(
+                        b.querySelector('.folder-name').textContent.trim(),
+                        'fr',
+                        { numeric: true, sensitivity: 'base' }
+                      )
+                    );
+
+                    sortedGalleries.forEach(gItem => {
                       const gName = gItem.querySelector('.folder-name')?.textContent.trim();
                       const gUrl = new URL(gItem.getAttribute('href'), bFullUrl).href;
                       const gPath = new URL(gUrl).pathname;
