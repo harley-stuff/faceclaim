@@ -738,17 +738,17 @@ if (viewToggle && folderGrid) {
 
         if (selectedEthnicities.length > 0) {
           const cardVals = (card.dataset.ethnicity || '').split(',').map(v => v.trim().toLowerCase());
-          if (!selectedEthnicities.some(sel => cardVals.includes(sel))) match = false;
+          if (!selectedEthnicities.every(sel => cardVals.includes(sel))) match = false;
         }
 
         if (selectedEthDetails.length > 0) {
           const cardVals = (card.dataset.ethnicityDetail || '').split(',').map(v => v.trim().toLowerCase());
-          if (!selectedEthDetails.some(sel => cardVals.includes(sel))) match = false;
+          if (!selectedEthDetails.every(sel => cardVals.includes(sel))) match = false;
         }
 
         if (selectedNationalities.length > 0) {
           const cardVals = (card.dataset.nationality || '').split(',').map(v => v.trim().toLowerCase());
-          if (!selectedNationalities.some(sel => cardVals.includes(sel))) match = false;
+          if (!selectedNationalities.every(sel => cardVals.includes(sel))) match = false;
         }
 
         card.style.display = match ? 'flex' : 'none';
