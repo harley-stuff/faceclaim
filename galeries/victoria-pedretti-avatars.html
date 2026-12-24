@@ -1,0 +1,227 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Avatars // Victoria Pedretti</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <div class="desktop-window">
+    <div class="window-header">
+      <div class="toolbar-actions">
+        <button id="sidebarToggle" class="theme-btn" title="Afficher/Masquer l'arborescence">&#128194; Dossiers</button>
+      </div>
+
+      <nav class="breadcrumb">
+        <a href="../index.html">&#128193; Bureau</a>
+        <span>\</span>
+        <a href="../dossiers/victoria-pedretti.html">Victoria Pedretti</a>
+        <span>\</span>
+        <span>Avatars (400x640)</span>
+      </nav>
+
+      <div class="toolbar-actions">
+        <button id="themeToggle" class="theme-btn">&#127769; Mode Nuit</button>
+      </div>
+    </div>
+
+    <div class="filter-bar" id="filterBar">
+      <span style="font-weight: bold; margin-right: 4px;">Filtres :</span>
+      <button class="filter-btn active" data-filter="all">Tous</button>
+      <button class="filter-btn" data-filter="texte">Texte</button>
+      <button class="filter-btn" data-filter="couleur">Couleur</button>
+      <button class="filter-btn" data-filter="nb">Noir et Blanc</button>
+    </div>
+
+    <div class="explorer-body">
+
+      <aside class="folder-sidebar" id="folderSidebar">
+        <div class="sidebar-title">
+          <span>Tous les dossiers</span>
+          <button class="sidebar-close" id="sidebarClose" title="Fermer">&#10005;</button>
+        </div>
+        <div class="tree-view" id="folderTree">
+          <a href="../index.html" class="tree-root">&#128187; Bureau</a>
+          <ul class="tree-list" id="treeRootList">
+            <li style="color: var(--text-muted); font-size: 0.8rem;">Chargement...</li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- data-tags="texte", data-tags="nb" ou data-tags="texte,nb" -->
+      <main class="avatar-grid" id="avatarGrid">
+
+<img src="https://64.media.tumblr.com/c64499c6b7a536adf10c30d57fab7d65/d29c20f02c30cde3-8f/s500x750/3a865ac544857b68e049316c69b14c43217b0d72.pnj" data-tags="couleur">
+<img src="https://64.media.tumblr.com/eb8705123d897f5d1ca67eea84c8a4d2/d29c20f02c30cde3-d5/s500x750/4943d3e81084fbfa0a330cfa731a8e045087692f.pnj" data-tags="couleur">
+<img src="https://64.media.tumblr.com/d6617cab570e5da3b1e7ae2cc4dbc23a/d29c20f02c30cde3-42/s500x750/40d253024799120560fe895770f1d74456ad3ea7.pnj" data-tags="couleur">
+<img src="https://64.media.tumblr.com/8a3034629359331c439447cab7e47e24/d29c20f02c30cde3-42/s500x750/0f2fb6ab652d78c9fbfdbafebc2f6a8c3f8ed8d4.pnj" data-tags="couleur">
+<img src="https://64.media.tumblr.com/9719dcc75e9f04749b3c04169a67cc0c/d29c20f02c30cde3-2c/s500x750/511112a59ba8d7adb261d46e6b0aa7f37dd2b36a.pnj" data-tags="couleur">
+<img src="https://64.media.tumblr.com/f3f8955a080fcc82d77a1d98f2141aef/d29c20f02c30cde3-46/s500x750/1cac3b1c177a9eff1d4b0b27d65b0c718d2cb51d.pnj" data-tags="couleur">
+<img src="https://64.media.tumblr.com/56caa6eb374d1d41decbf82394280108/d29c20f02c30cde3-e1/s500x750/6247d2e2bfd9202dfc472583cf98001f14c5d6e2.pnj" data-tags="couleur">
+<img src="https://64.media.tumblr.com/9f79079b7a2fb447217b1349e9d76953/d29c20f02c30cde3-dd/s500x750/ff66db15dc7bbffe62811666d9c4ec5b65f0b101.pnj" data-tags="couleur">
+<img src="https://64.media.tumblr.com/0f75c2fddd2f136f86e16132ecc6d27a/d29c20f02c30cde3-6a/s500x750/aa4af9a4ece58498d7398de5765f320e963ed513.pnj" data-tags="couleur">
+ <img src="https://64.media.tumblr.com/ef27029b6f449faf002001b69efef1f4/7e5f1d879acd1c4c-8c/s500x750/7fe8b16eb33f75cb1130b71834f0471ec3206a96.pnj" data-tags="nb">
+<img src="https://64.media.tumblr.com/094c198878bfce3e330ab57f5519433b/7e5f1d879acd1c4c-71/s500x750/4db75b6df1ad185b51422d63a15d035262cf48b1.pnj" data-tags="nb">
+<img src="https://64.media.tumblr.com/c752d653d07db11d12c3dda616ddc792/7e5f1d879acd1c4c-b6/s500x750/b7ccbd0e88b499b7a6868f1af9814ec5bc616e9a.pnj" data-tags="nb">
+<img src="https://64.media.tumblr.com/74f16e71028e4ab861a51b5ef63a359c/7e5f1d879acd1c4c-75/s500x750/2209a33b3d71a9cf0e9e05aa936042ceed6f1cb4.pnj" data-tags="nb">
+<img src="https://64.media.tumblr.com/2ad180c365c3855e22d92178f2d0bd28/7e5f1d879acd1c4c-44/s500x750/f5f70f0ac2585a09540c9f33149418fd7adf28c6.pnj" data-tags="nb">
+<img src="https://64.media.tumblr.com/9f60d16f48f58f5a07bc2bc8684c820f/7e5f1d879acd1c4c-37/s500x750/23e4182ea2d0548a3544b145c8dda5c7e7d1d06c.pnj" data-tags="nb">       
+<img src="https://64.media.tumblr.com/3ff71e9659e500582b1b492b211845df/593cb1d65463f916-3f/s500x750/cfae13f86466ee01fcfaa2c6c4a2299d5bc51414.pnj" data-tags="nb">
+<img src="https://64.media.tumblr.com/8abd6298718e2ed1d758477634b52366/593cb1d65463f916-47/s500x750/3c5d8904e67b55fa8fdbd6ee350429019aecb3fb.pnj" data-tags="nb">
+<img src="https://64.media.tumblr.com/68bc355873783b76f90a390637dbac01/593cb1d65463f916-84/s500x750/b10d1c398763bf1f6922a1351d42dface62e8996.pnj" data-tags="nb">
+<img src="https://64.media.tumblr.com/3435c9e1baa23a0e5d0dc982f46703b4/593cb1d65463f916-0e/s500x750/373fcedcc7b8e3065dc9e421f9ce3b8bb98e099e.pnj" data-tags="couleur">
+<img src="https://64.media.tumblr.com/03d0caa9fd65aada175b7785e999e514/593cb1d65463f916-88/s500x750/4fbe853ad48c0e68ec0b342fcf6ffd2a5a146e94.pnj" data-tags="nb">
+<img src="https://64.media.tumblr.com/b853c05953aa67815a553431f7025aa9/593cb1d65463f916-46/s500x750/ab57c83dc3fbbeae7130a676321663e6ab39872f.pnj" data-tags="nb">
+ <img src="https://64.media.tumblr.com/8ebb6568dc2942b2b89769d3481c98d3/033edc77441a39e5-09/s500x750/f10cf71a6d6da0b23c1fd6de648ac5c6ba35692f.png" data-tags="couleur">
+<img src="https://64.media.tumblr.com/c290d95931fc52f453f8456f76ff4397/033edc77441a39e5-26/s500x750/8e2871c5be3dd2cb91803319cc123d7381d86028.png" data-tags="nb">
+<img src="https://64.media.tumblr.com/7fae7b3832e77922741e1e224aa44e27/033edc77441a39e5-30/s500x750/4c2784e1fe7d5e26156b55d7794ee3134d01e700.png" data-tags="nb">
+<img src="https://64.media.tumblr.com/a140ed07e9bba54050be9538b2d3c21b/033edc77441a39e5-85/s500x750/917789dba2dbfb806c46269fb45c203af701bb2f.png" data-tags="nb">
+<img src="https://64.media.tumblr.com/2e5aa45b272595f2675cbe677993cd5c/033edc77441a39e5-47/s500x750/4475dfbc40a406d1154da3d2306fab1c5235767b.png" data-tags="couleur">
+<img src="https://64.media.tumblr.com/910f9219e2d8c384e74c7d61b02df224/033edc77441a39e5-ab/s500x750/a4343a2b4820601239c939b704f6c481fd0cd5f0.png" data-tags="texte, nb">       
+<img src="https://64.media.tumblr.com/1ee424decc6492bdf289819089acbe5a/8c1608cb2a2d3562-65/s500x750/7884e5b6c7a5170530e5c17b3d28c14afa44766b.png" data-tags="nb">
+<img src="https://64.media.tumblr.com/f9244782553b9c75d96583f4afdf0356/8c1608cb2a2d3562-67/s500x750/bdcda4fb002c3db0a6ea8b34c463ee7f9db23a24.png" data-tags="nb">
+<img src="https://64.media.tumblr.com/757e005f67c297bc73f1188ba204ccb0/8c1608cb2a2d3562-e2/s500x750/78a4940374aa8d48981d06b23a40879e493f94f9.png" data-tags="nb">
+<img src="https://64.media.tumblr.com/b7c2f87308ac153029fb32cf4f4b8969/8c1608cb2a2d3562-a0/s500x750/0b2f8ea25c82ea2bab87251ecbe9b2a23a5a8afa.png" data-tags="nb">
+<img src="https://64.media.tumblr.com/33ed40dc9719118c1439e49e986b6549/8c1608cb2a2d3562-c5/s500x750/19c58b4eea331edaa1bbbac56704cf6ec02a9991.png" data-tags="texte, nb">
+<img src="https://64.media.tumblr.com/51c4304658b0d522b24d66386aee6b09/8c1608cb2a2d3562-b0/s500x750/985e2bcf1bc22ffe1006b1db3142fcd09b310a64.png" data-tags="nb">
+      </main>
+    </div>
+
+    <div class="window-footer">
+      <span id="itemCount">0 avatar</span>
+      <a href="../index.html" style="color: inherit; text-decoration: none;">&#11013; Retour au bureau</a>
+    </div>
+  </div>
+
+  <div class="win98-modal-overlay" id="previewModal">
+    <div class="win98-modal">
+      <div class="win98-modal-titlebar">
+        <span id="previewTitle">Aperçu Avatar (400x640)</span>
+        <button class="sidebar-close" id="closeModal" title="Fermer">&#10005;</button>
+      </div>
+      <div class="win98-modal-body">
+        <img id="previewImg" src="" alt="Aperçu avatar">
+        <div class="win98-modal-actions">
+          <button class="theme-btn" id="prevAvatar">&#9664; Précédent</button>
+          <button class="theme-btn" id="copyAvatarLink">&#128203; Copier le lien</button>
+          <a class="theme-btn" id="openFullAvatar" href="#" target="_blank" style="text-decoration: none;">&#128269; Taille réelle (400x640)</a>
+          <button class="theme-btn" id="nextAvatar">Suivant &#9654;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+ <script src="../tree.js"></script>
+  <script>
+    const grid = document.getElementById('avatarGrid');
+    const images = Array.from(grid.querySelectorAll('img'));
+    const cards = [];
+
+    images.forEach(img => {
+      img.setAttribute('loading', 'lazy');
+      const rawTags = (img.dataset.tags || '')
+        .toLowerCase()
+        .split(',')
+        .map(t => t.trim())
+        .filter(Boolean);
+
+      const card = document.createElement('div');
+      card.className = 'avatar-card';
+      card.dataset.tags = rawTags.join(',');
+      img.parentNode.insertBefore(card, img);
+      card.appendChild(img);
+
+      if (rawTags.length > 0) {
+        const tagRow = document.createElement('div');
+        tagRow.style.cssText = 'display:flex; flex-wrap:wrap; gap:3px; padding:4px 2px 1px 2px; font-size:0.7rem; color:var(--text-muted);';
+        rawTags.forEach(t => {
+          const badge = document.createElement('span');
+          badge.style.cssText = 'background:var(--win-content); border:1px solid var(--border-dark); padding:0 4px;';
+          badge.textContent = t === 'nb' ? 'N&B' : (t === 'couleur' ? 'Couleur' : 'Texte');
+          tagRow.appendChild(badge);
+        });
+        card.appendChild(tagRow);
+      }
+
+      card.addEventListener('click', () => openPreview(card));
+      cards.push(card);
+    });
+
+    const itemCount = document.getElementById('itemCount');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+
+    function applyFilter(filter) {
+      filterButtons.forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
+      let visible = 0;
+
+      cards.forEach(card => {
+        const tags = card.dataset.tags.split(',');
+        const show = filter === 'all' || tags.includes(filter);
+        card.style.display = show ? 'flex' : 'none';
+        if (show) visible++;
+      });
+
+      itemCount.textContent = `${visible} avatar${visible > 1 ? 's' : ''}`;
+    }
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
+    });
+    applyFilter('all');
+
+    const modal = document.getElementById('previewModal');
+    const previewImg = document.getElementById('previewImg');
+    const previewTitle = document.getElementById('previewTitle');
+    const copyBtn = document.getElementById('copyAvatarLink');
+    const openFullBtn = document.getElementById('openFullAvatar');
+    let currentVisibleCards = [];
+    let currentIndex = 0;
+
+    function openPreview(card) {
+      currentVisibleCards = cards.filter(c => c.style.display !== 'none');
+      currentIndex = currentVisibleCards.indexOf(card);
+      updatePreviewContent();
+      modal.classList.add('open');
+    }
+
+    function updatePreviewContent() {
+      const card = currentVisibleCards[currentIndex];
+      if (!card) return;
+      const src = card.querySelector('img').src;
+      previewImg.src = src;
+      openFullBtn.href = src;
+      previewTitle.textContent = `Aperçu Avatar ${currentIndex + 1} / ${currentVisibleCards.length} — Format 400x640`;
+    }
+
+    document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+    document.getElementById('prevAvatar').addEventListener('click', () => {
+      currentIndex = (currentIndex - 1 + currentVisibleCards.length) % currentVisibleCards.length;
+      updatePreviewContent();
+    });
+
+    document.getElementById('nextAvatar').addEventListener('click', () => {
+      currentIndex = (currentIndex + 1) % currentVisibleCards.length;
+      updatePreviewContent();
+    });
+
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(previewImg.src).then(() => {
+        copyBtn.textContent = '✓ Lien copié !';
+        setTimeout(() => copyBtn.textContent = '&#128203; Copier le lien', 1500);
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!modal.classList.contains('open')) return;
+      if (e.key === 'Escape') modal.classList.remove('open');
+      if (e.key === 'ArrowLeft') document.getElementById('prevAvatar').click();
+      if (e.key === 'ArrowRight') document.getElementById('nextAvatar').click();
+    });
+  </script>
+
+</body>
+</html>
