@@ -713,6 +713,14 @@ if (viewToggle && folderGrid) {
     const personCards = Array.from(document.querySelectorAll('.folder-item'));
     const itemCount = document.getElementById('itemCount');
 
+  const folderGrid = document.getElementById('folderGrid');
+personCards.sort((a, b) => {
+  const nameA = a.querySelector('.folder-name').textContent.trim();
+  const nameB = b.querySelector('.folder-name').textContent.trim();
+  return nameA.localeCompare(nameB, 'fr', { numeric: true, sensitivity: 'base' });
+});
+personCards.forEach(card => folderGrid.appendChild(card));
+
     window.addEventListener('scroll', () => {
       document.querySelectorAll('.person-tooltip.visible').forEach(t => t.classList.remove('visible'));
     }, true);
