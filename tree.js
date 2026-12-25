@@ -107,8 +107,11 @@ async function buildFolderTree() {
     const res = await fetch(indexUrl);
     if (!res.ok) throw new Error();
     const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-    const personItems = Array.from(doc.querySelectorAll('.folder-item'));
-
+  const personItems = Array.from(doc.querySelectorAll('.folder-item')).sort((a, b) => {
+  const nameA = a.querySelector('.folder-name')?.textContent.trim() || '';
+  const nameB = b.querySelector('.folder-name')?.textContent.trim() || '';
+  return nameA.localeCompare(nameB, 'fr', { numeric: true, sensitivity: 'base' });
+});
     treeList.innerHTML = '';
 
     for (const pItem of personItems) {
