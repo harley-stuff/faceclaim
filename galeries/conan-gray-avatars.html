@@ -1,0 +1,201 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Avatars // Conan Gray</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <div class="desktop-window">
+    <div class="window-header">
+      <div class="toolbar-actions">
+        <button id="sidebarToggle" class="theme-btn" title="Afficher/Masquer l'arborescence">&#128194; Dossiers</button>
+      </div>
+
+      <nav class="breadcrumb">
+        <a href="../index.html">&#128193; Bureau</a>
+        <span>\</span>
+        <a href="../dossiers/conan-gray.html">Conan Gray</a>
+        <span>\</span>
+        <span>Avatars (400x640)</span>
+      </nav>
+
+      <div class="toolbar-actions">
+        <button id="themeToggle" class="theme-btn">&#127769; Mode Nuit</button>
+      </div>
+    </div>
+
+    <div class="filter-bar" id="filterBar">
+      <span style="font-weight: bold; margin-right: 4px;">Filtres :</span>
+      <button class="filter-btn active" data-filter="all">Tous</button>
+      <button class="filter-btn" data-filter="texte">Texte</button>
+      <button class="filter-btn" data-filter="couleur">Couleur</button>
+      <button class="filter-btn" data-filter="nb">Noir et Blanc</button>
+    </div>
+
+    <div class="explorer-body">
+
+      <aside class="folder-sidebar" id="folderSidebar">
+        <div class="sidebar-title">
+          <span>Tous les dossiers</span>
+          <button class="sidebar-close" id="sidebarClose" title="Fermer">&#10005;</button>
+        </div>
+        <div class="tree-view" id="folderTree">
+          <a href="../index.html" class="tree-root">&#128187; Bureau</a>
+          <ul class="tree-list" id="treeRootList">
+            <li style="color: var(--text-muted); font-size: 0.8rem;">Chargement...</li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- data-tags="texte", data-tags="nb" ou data-tags="texte,nb" -->
+      <main class="avatar-grid" id="avatarGrid">
+
+<img src="https://64.media.tumblr.com/bd93b29010c5986487f7857b0599e768/168bd6507bc89465-d0/s500x750/58baf5b29a024883d37377622e2235952e898562.pnj" data-tags="couleur">
+<img src="https://64.media.tumblr.com/1abb7112f6d5a23d45492fea770f19e5/168bd6507bc89465-34/s500x750/929b17d2133396ec7ba77b1970548601a6b87ea3.pnj" data-tags="couleur">
+<img src="https://64.media.tumblr.com/c8bdf0e8ee1a23b64e38b5bebf8757f3/168bd6507bc89465-0b/s500x750/674ed570b806e12084f09c2f332e2b539df022d4.pnj" data-tags="nb">
+<img src="https://64.media.tumblr.com/7519b185ef00b66de8343773249e75d6/168bd6507bc89465-b4/s500x750/1d0c5ec7b495a92b8f37a3b0ca7f62e5f620e9a4.pnj" data-tags="couleur">
+<img src="https://64.media.tumblr.com/ea606cd6c076e0ec385719686a343805/168bd6507bc89465-52/s500x750/3f6543404d60cc47befffc8bca7ec38260c72634.pnj" data-tags="nb">
+<img src="https://64.media.tumblr.com/4fce069e63d6542815854490bc460b69/168bd6507bc89465-12/s500x750/fb63ffc16ae5698439370754c59c1d06278cd9ba.pnj" data-tags="couleur">
+<img src="https://64.media.tumblr.com/b43fd526ecf8fbe6f5d5cdb5f6aa6fc1/168bd6507bc89465-b8/s500x750/ec7b19498c5d36b91b0863434dc7c0a213958efb.pnj" data-tags="couleur">
+      </main>
+    </div>
+
+    <div class="window-footer">
+      <span id="itemCount">0 avatar</span>
+      <a href="../index.html" style="color: inherit; text-decoration: none;">&#11013; Retour au bureau</a>
+    </div>
+  </div>
+
+  <div class="win98-modal-overlay" id="previewModal">
+    <div class="win98-modal">
+      <div class="win98-modal-titlebar">
+        <span id="previewTitle">Aperçu Avatar (400x640)</span>
+        <button class="sidebar-close" id="closeModal" title="Fermer">&#10005;</button>
+      </div>
+      <div class="win98-modal-body">
+        <img id="previewImg" src="" alt="Aperçu avatar">
+        <div class="win98-modal-actions">
+          <button class="theme-btn" id="prevAvatar">&#9664; Précédent</button>
+          <button class="theme-btn" id="copyAvatarLink">&#128203; Copier le lien</button>
+          <a class="theme-btn" id="openFullAvatar" href="#" target="_blank" style="text-decoration: none;">&#128269; Taille réelle (400x640)</a>
+          <button class="theme-btn" id="nextAvatar">Suivant &#9654;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+ <script src="../tree.js"></script>
+  <script>
+    const grid = document.getElementById('avatarGrid');
+    const images = Array.from(grid.querySelectorAll('img'));
+    const cards = [];
+
+    images.forEach(img => {
+      img.setAttribute('loading', 'lazy');
+      const rawTags = (img.dataset.tags || '')
+        .toLowerCase()
+        .split(',')
+        .map(t => t.trim())
+        .filter(Boolean);
+
+      const card = document.createElement('div');
+      card.className = 'avatar-card';
+      card.dataset.tags = rawTags.join(',');
+      img.parentNode.insertBefore(card, img);
+      card.appendChild(img);
+
+      if (rawTags.length > 0) {
+        const tagRow = document.createElement('div');
+        tagRow.style.cssText = 'display:flex; flex-wrap:wrap; gap:3px; padding:4px 2px 1px 2px; font-size:0.7rem; color:var(--text-muted);';
+        rawTags.forEach(t => {
+          const badge = document.createElement('span');
+          badge.style.cssText = 'background:var(--win-content); border:1px solid var(--border-dark); padding:0 4px;';
+          badge.textContent = t === 'nb' ? 'N&B' : (t === 'couleur' ? 'Couleur' : 'Texte');
+          tagRow.appendChild(badge);
+        });
+        card.appendChild(tagRow);
+      }
+
+      card.addEventListener('click', () => openPreview(card));
+      cards.push(card);
+    });
+
+    const itemCount = document.getElementById('itemCount');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+
+    function applyFilter(filter) {
+      filterButtons.forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
+      let visible = 0;
+
+      cards.forEach(card => {
+        const tags = card.dataset.tags.split(',');
+        const show = filter === 'all' || tags.includes(filter);
+        card.style.display = show ? 'flex' : 'none';
+        if (show) visible++;
+      });
+
+      itemCount.textContent = `${visible} avatar${visible > 1 ? 's' : ''}`;
+    }
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
+    });
+    applyFilter('all');
+
+    const modal = document.getElementById('previewModal');
+    const previewImg = document.getElementById('previewImg');
+    const previewTitle = document.getElementById('previewTitle');
+    const copyBtn = document.getElementById('copyAvatarLink');
+    const openFullBtn = document.getElementById('openFullAvatar');
+    let currentVisibleCards = [];
+    let currentIndex = 0;
+
+    function openPreview(card) {
+      currentVisibleCards = cards.filter(c => c.style.display !== 'none');
+      currentIndex = currentVisibleCards.indexOf(card);
+      updatePreviewContent();
+      modal.classList.add('open');
+    }
+
+    function updatePreviewContent() {
+      const card = currentVisibleCards[currentIndex];
+      if (!card) return;
+      const src = card.querySelector('img').src;
+      previewImg.src = src;
+      openFullBtn.href = src;
+      previewTitle.textContent = `Aperçu Avatar ${currentIndex + 1} / ${currentVisibleCards.length} — Format 400x640`;
+    }
+
+    document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+    document.getElementById('prevAvatar').addEventListener('click', () => {
+      currentIndex = (currentIndex - 1 + currentVisibleCards.length) % currentVisibleCards.length;
+      updatePreviewContent();
+    });
+
+    document.getElementById('nextAvatar').addEventListener('click', () => {
+      currentIndex = (currentIndex + 1) % currentVisibleCards.length;
+      updatePreviewContent();
+    });
+
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(previewImg.src).then(() => {
+        copyBtn.textContent = '✓ Lien copié !';
+        setTimeout(() => copyBtn.textContent = '&#128203; Copier le lien', 1500);
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!modal.classList.contains('open')) return;
+      if (e.key === 'Escape') modal.classList.remove('open');
+      if (e.key === 'ArrowLeft') document.getElementById('prevAvatar').click();
+      if (e.key === 'ArrowRight') document.getElementById('nextAvatar').click();
+    });
+  </script>
+
+</body>
+</html>
