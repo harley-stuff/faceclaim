@@ -1,0 +1,202 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Avatars // Amy Adams</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <div class="desktop-window">
+    <div class="window-header">
+      <div class="toolbar-actions">
+        <button id="sidebarToggle" class="theme-btn" title="Afficher/Masquer l'arborescence">&#128194; Dossiers</button>
+      </div>
+
+      <nav class="breadcrumb">
+        <a href="../index.html">&#128193; Bureau</a>
+        <span>\</span>
+        <a href="../dossiers/amy-adams.html">Amy Adams</a>
+        <span>\</span>
+        <span>Avatars (400x640)</span>
+      </nav>
+
+      <div class="toolbar-actions">
+        <button id="themeToggle" class="theme-btn">&#127769; Mode Nuit</button>
+      </div>
+    </div>
+
+    <div class="filter-bar" id="filterBar">
+      <span style="font-weight: bold; margin-right: 4px;">Filtres :</span>
+      <button class="filter-btn active" data-filter="all">Tous</button>
+      <button class="filter-btn" data-filter="texte">Texte</button>
+      <button class="filter-btn" data-filter="couleur">Couleur</button>
+      <button class="filter-btn" data-filter="nb">Noir et Blanc</button>
+    </div>
+
+    <div class="explorer-body">
+
+      <aside class="folder-sidebar" id="folderSidebar">
+        <div class="sidebar-title">
+          <span>Tous les dossiers</span>
+          <button class="sidebar-close" id="sidebarClose" title="Fermer">&#10005;</button>
+        </div>
+        <div class="tree-view" id="folderTree">
+          <a href="../index.html" class="tree-root">&#128187; Bureau</a>
+          <ul class="tree-list" id="treeRootList">
+            <li style="color: var(--text-muted); font-size: 0.8rem;">Chargement...</li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- data-tags="texte", data-tags="nb" ou data-tags="texte,nb" -->
+      <main class="avatar-grid" id="avatarGrid">
+
+<img src="https://64.media.tumblr.com/9b99ed81aeb9b392a8e06a8d7c388f05/855ed6654ad0b67d-b9/s500x750/7d6b6d489c9122cdcd53bfce08d0fa70d7609e50.png" data-tags="couleur">
+<img src="https://64.media.tumblr.com/b395822ea76e0cbd5e78661939c4e2d8/855ed6654ad0b67d-1c/s500x750/8f3ac249ba5efeb9b357304399e2a4b32b125bb1.png" data-tags="couleur">
+<img src="https://64.media.tumblr.com/40f291b638e4a48c45c0948beb039942/855ed6654ad0b67d-e3/s500x750/2c9806e221d0eb90da974c033ab8ec5702d8be87.png" data-tags="couleur">
+<img src="https://64.media.tumblr.com/3e1ab05bb04536685fe689ddc3508d38/855ed6654ad0b67d-3e/s500x750/580456455ebe46d57461baeddad4a702951e9547.png" data-tags="couleur">
+<img src="https://64.media.tumblr.com/3b965cd3365d3882614dbb15f1387ba3/855ed6654ad0b67d-0f/s500x750/028ad93aada5f60cc7a02b1b9da95f218b1b60cc.png" data-tags="nb">
+<img src="https://64.media.tumblr.com/149a79e4e923a597a9757a030c2e6458/855ed6654ad0b67d-8a/s500x750/52c6356bfa8c3f4e4353ddd23ec1cabc8b99edf2.png" data-tags="nb">
+<img src="https://64.media.tumblr.com/f3c6ebc98fc83f91e8b1d13e20937af4/855ed6654ad0b67d-b9/s500x750/d99bb2a20b0573dca11c6915fc242949aa4427a8.png" data-tags="couleur">
+<img src="https://64.media.tumblr.com/f5e4fe54ecd53887ceae133fab7ad545/855ed6654ad0b67d-35/s500x750/609a760a6bfdc49e3a819e35826fde039b7fab5c.png" data-tags="couleur">
+      </main>
+    </div>
+
+    <div class="window-footer">
+      <span id="itemCount">0 avatar</span>
+      <a href="../index.html" style="color: inherit; text-decoration: none;">&#11013; Retour au bureau</a>
+    </div>
+  </div>
+
+  <div class="win98-modal-overlay" id="previewModal">
+    <div class="win98-modal">
+      <div class="win98-modal-titlebar">
+        <span id="previewTitle">Aperçu Avatar (400x640)</span>
+        <button class="sidebar-close" id="closeModal" title="Fermer">&#10005;</button>
+      </div>
+      <div class="win98-modal-body">
+        <img id="previewImg" src="" alt="Aperçu avatar">
+        <div class="win98-modal-actions">
+          <button class="theme-btn" id="prevAvatar">&#9664; Précédent</button>
+          <button class="theme-btn" id="copyAvatarLink">&#128203; Copier le lien</button>
+          <a class="theme-btn" id="openFullAvatar" href="#" target="_blank" style="text-decoration: none;">&#128269; Taille réelle (400x640)</a>
+          <button class="theme-btn" id="nextAvatar">Suivant &#9654;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+ <script src="../tree.js"></script>
+  <script>
+    const grid = document.getElementById('avatarGrid');
+    const images = Array.from(grid.querySelectorAll('img'));
+    const cards = [];
+
+    images.forEach(img => {
+      img.setAttribute('loading', 'lazy');
+      const rawTags = (img.dataset.tags || '')
+        .toLowerCase()
+        .split(',')
+        .map(t => t.trim())
+        .filter(Boolean);
+
+      const card = document.createElement('div');
+      card.className = 'avatar-card';
+      card.dataset.tags = rawTags.join(',');
+      img.parentNode.insertBefore(card, img);
+      card.appendChild(img);
+
+      if (rawTags.length > 0) {
+        const tagRow = document.createElement('div');
+        tagRow.style.cssText = 'display:flex; flex-wrap:wrap; gap:3px; padding:4px 2px 1px 2px; font-size:0.7rem; color:var(--text-muted);';
+        rawTags.forEach(t => {
+          const badge = document.createElement('span');
+          badge.style.cssText = 'background:var(--win-content); border:1px solid var(--border-dark); padding:0 4px;';
+          badge.textContent = t === 'nb' ? 'N&B' : (t === 'couleur' ? 'Couleur' : 'Texte');
+          tagRow.appendChild(badge);
+        });
+        card.appendChild(tagRow);
+      }
+
+      card.addEventListener('click', () => openPreview(card));
+      cards.push(card);
+    });
+
+    const itemCount = document.getElementById('itemCount');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+
+    function applyFilter(filter) {
+      filterButtons.forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
+      let visible = 0;
+
+      cards.forEach(card => {
+        const tags = card.dataset.tags.split(',');
+        const show = filter === 'all' || tags.includes(filter);
+        card.style.display = show ? 'flex' : 'none';
+        if (show) visible++;
+      });
+
+      itemCount.textContent = `${visible} avatar${visible > 1 ? 's' : ''}`;
+    }
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
+    });
+    applyFilter('all');
+
+    const modal = document.getElementById('previewModal');
+    const previewImg = document.getElementById('previewImg');
+    const previewTitle = document.getElementById('previewTitle');
+    const copyBtn = document.getElementById('copyAvatarLink');
+    const openFullBtn = document.getElementById('openFullAvatar');
+    let currentVisibleCards = [];
+    let currentIndex = 0;
+
+    function openPreview(card) {
+      currentVisibleCards = cards.filter(c => c.style.display !== 'none');
+      currentIndex = currentVisibleCards.indexOf(card);
+      updatePreviewContent();
+      modal.classList.add('open');
+    }
+
+    function updatePreviewContent() {
+      const card = currentVisibleCards[currentIndex];
+      if (!card) return;
+      const src = card.querySelector('img').src;
+      previewImg.src = src;
+      openFullBtn.href = src;
+      previewTitle.textContent = `Aperçu Avatar ${currentIndex + 1} / ${currentVisibleCards.length} — Format 400x640`;
+    }
+
+    document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+    document.getElementById('prevAvatar').addEventListener('click', () => {
+      currentIndex = (currentIndex - 1 + currentVisibleCards.length) % currentVisibleCards.length;
+      updatePreviewContent();
+    });
+
+    document.getElementById('nextAvatar').addEventListener('click', () => {
+      currentIndex = (currentIndex + 1) % currentVisibleCards.length;
+      updatePreviewContent();
+    });
+
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(previewImg.src).then(() => {
+        copyBtn.textContent = '✓ Lien copié !';
+        setTimeout(() => copyBtn.textContent = '&#128203; Copier le lien', 1500);
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!modal.classList.contains('open')) return;
+      if (e.key === 'Escape') modal.classList.remove('open');
+      if (e.key === 'ArrowLeft') document.getElementById('prevAvatar').click();
+      if (e.key === 'ArrowRight') document.getElementById('nextAvatar').click();
+    });
+  </script>
+
+</body>
+</html>
