@@ -1040,3 +1040,32 @@ html.in-iframe .copy-btn {
   .toolbar-actions { max-width: 100%; }
   .search-input { flex: 1 1 120px; min-width: 0; }
 }
+
+/* Pages annexes : mini filtre au-dessus de l'arborescence */
+.tree-filter {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  font-size: 0.78rem;
+}
+.tree-filter .search-input { width: 100%; flex: none; }
+.tree-filter .win-select { flex: 1 1 0; min-width: 0; font-size: 0.78rem; }
+.tree-filter-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  min-height: 18px;
+}
+.tree-filter-clear {
+  background: none;
+  border: none;
+  color: var(--text-main);
+  font-size: 0.78rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.tree-filter-clear[hidden],
+.tree-item[hidden] { display: none; }
