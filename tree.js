@@ -1,12 +1,21 @@
+(() => {
+// Le stockage peut être bloqué (iframe, navigation privée) : on continue alors sans mémoriser.
+function readPref(key) {
+  try { return localStorage.getItem(key); } catch (e) { return null; }
+}
+function savePref(key, value) {
+  try { localStorage.setItem(key, value); } catch (e) {}
+}
+
 const themeToggle = document.getElementById('themeToggle');
 function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   if (themeToggle) {
     themeToggle.textContent = theme === 'dark' ? '☀️ Mode Jour' : '🌙 Mode Nuit';
   }
-  localStorage.setItem('theme', theme);
+  savePref('theme', theme);
 }
-applyTheme(localStorage.getItem('theme') || 'light');
+applyTheme(readPref('theme') || 'light');
 if (themeToggle) {
   themeToggle.addEventListener('click', () => {
     applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
@@ -20,9 +29,9 @@ if (viewToggle && folderGrid) {
     const isList = view === 'list';
     folderGrid.classList.toggle('list-view', isList);
     viewToggle.textContent = isList ? '⊞ Icônes' : '☰ Liste';
-    localStorage.setItem('folderView', view);
+    savePref('folderView', view);
   }
-  applyFolderView(localStorage.getItem('folderView') || 'grid');
+  applyFolderView(readPref('folderView') || 'grid');
   viewToggle.addEventListener('click', () => {
     applyFolderView(folderGrid.classList.contains('list-view') ? 'grid' : 'list');
   });
@@ -39,17 +48,29 @@ if (isIframe) {
   document.documentElement.classList.add('in-iframe');
 }
 
+// Fait défiler l'arborescence jusqu'au dossier ouvert.
+function showActiveFolder() {
+  const treeView = document.getElementById('folderTree');
+  const active = treeView?.querySelector('.tree-link.active');
+  if (!active || !treeView.clientHeight) return;
+  const offset = active.getBoundingClientRect().top - treeView.getBoundingClientRect().top;
+  treeView.scrollTop += offset - treeView.clientHeight / 2;
+}
+
 const sidebar = document.getElementById('folderSidebar');
 if (sidebar) {
-  if (isIframe || localStorage.getItem('sidebarCollapsed') === 'true') {
+  // L'accueil (filtres) et les autres pages (arborescence) sont mémorisés séparément.
+  const prefKey = document.getElementById('folderTree') ? 'sidebarCollapsed' : 'filtersCollapsed';
+  const isSmallScreen = window.matchMedia('(max-width: 768px)').matches;
+
+  if (isIframe || isSmallScreen || readPref(prefKey) === 'true') {
     sidebar.classList.add('collapsed');
   }
 
   function toggleSidebar() {
-    sidebar.classList.toggle('collapsed');
-    if (!isIframe) {
-      localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
-    }
+    const collapsed = sidebar.classList.toggle('collapsed');
+    if (!isIframe && !isSmallScreen) savePref(prefKey, collapsed);
+    if (!collapsed) showActiveFolder();
   }
 
   document.getElementById('sidebarToggle')?.addEventListener('click', toggleSidebar);
@@ -91,6 +112,8 @@ window.attachSmartTooltip = function (triggerEl, htmlContent) {
   triggerEl.addEventListener('mouseleave', () => {
     tooltip.classList.remove('visible');
   });
+
+  return tooltip;
 };
 
 async function buildFolderTree() {
@@ -254,4 +277,5 @@ async function buildFolderTree() {
   }
 }
 
-buildFolderTree();
+buildFolderTree().then(showActiveFolder);
+})();
