@@ -1069,3 +1069,15 @@ html.in-iframe .copy-btn {
 }
 .tree-filter-clear[hidden],
 .tree-item[hidden] { display: none; }
+
+/* Dossier sans page : fenêtre et ligne de l'arborescence */
+.win98-modal.notice { width: min(320px, 100%); }
+.notice .win98-modal-body { padding: 18px 16px 14px; text-align: center; font-size: 0.88rem; }
+.notice p { line-height: 1.6; overflow-wrap: anywhere; }
+.notice .theme-btn { min-width: 80px; }
+.tree-unavailable {
+  padding: 2px 4px;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-style: italic;
+}
