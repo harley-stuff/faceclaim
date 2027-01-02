@@ -116,6 +116,105 @@ window.attachSmartTooltip = function (triggerEl, htmlContent) {
   return tooltip;
 };
 
+function normalizeText(text) {
+  return text.toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/ø/g, 'o').replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/ł/g, 'l')
+    .replace(/’/g, "'")
+    .trim();
+}
+
+// Mini filtre du volet : nom, genre, ethnie. Le choix suit d'une page à l'autre dans l'onglet.
+// people : fiches de index.html, lues par buildFolderTree.
+function createTreeFilter(people) {
+  const KEY = 'treeFilter';
+  const treeView = document.getElementById('folderTree');
+  const rows = [];
+
+  const values = field => Array.from(new Set(people.flatMap(p => p[field])))
+    .sort((a, b) => a.localeCompare(b, 'fr'));
+  const makeSelect = (label, allText, options) => {
+    const select = document.createElement('select');
+    select.className = 'win-select';
+    select.setAttribute('aria-label', label);
+    select.add(new Option(allText, ''));
+    options.forEach(val => select.add(new Option(val, val)));
+    return select;
+  };
+
+  const search = document.createElement('input');
+  search.type = 'text';
+  search.className = 'search-input';
+  search.placeholder = 'Rechercher un nom...';
+  search.setAttribute('aria-label', 'Rechercher un nom');
+  const gender = makeSelect('Genre', 'Tous genres', values('genders'));
+  const ethnicity = makeSelect('Ethnie', 'Toutes ethnies', values('ethnicities'));
+
+  const count = document.createElement('span');
+  count.setAttribute('role', 'status');
+  const clear = document.createElement('button');
+  clear.type = 'button';
+  clear.className = 'tree-filter-clear';
+  clear.textContent = '↺ Effacer';
+
+  const selects = document.createElement('div');
+  selects.className = 'tree-filter-row';
+  selects.append(gender, ethnicity);
+  const status = document.createElement('div');
+  status.className = 'tree-filter-row';
+  status.append(count, clear);
+  const box = document.createElement('div');
+  box.className = 'tree-filter';
+  box.append(search, selects, status);
+  treeView.before(box);
+
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(KEY)) || {};
+    search.value = saved.search || '';
+    gender.value = saved.gender || '';
+    ethnicity.value = saved.ethnicity || '';
+  } catch (e) {}
+  // Valeur gardée qui n'existe plus dans la liste
+  if (gender.selectedIndex < 0) gender.value = '';
+  if (ethnicity.selectedIndex < 0) ethnicity.value = '';
+
+  const matches = person => normalizeText(person.name).includes(normalizeText(search.value))
+    && (!gender.value || person.genders.includes(gender.value))
+    && (!ethnicity.value || person.ethnicities.includes(ethnicity.value));
+
+  // Le dossier de la page ouverte reste toujours visible.
+  const applyRow = ({ person, li, current }) => { li.hidden = !current && !matches(person); };
+
+  function update() {
+    rows.forEach(applyRow);
+    const total = people.filter(matches).length;
+    const active = Boolean(search.value.trim() || gender.value || ethnicity.value);
+    count.textContent = total ? `${total} dossier${total > 1 ? 's' : ''}` : 'Aucun dossier';
+    clear.hidden = !active;
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify({
+        search: search.value, gender: gender.value, ethnicity: ethnicity.value
+      }));
+    } catch (e) {}
+  }
+
+  [search, gender, ethnicity].forEach(el => el.addEventListener('input', update));
+  clear.addEventListener('click', () => {
+    search.value = gender.value = ethnicity.value = '';
+    update();
+    showActiveFolder();
+  });
+  update();
+
+  return {
+    addRow(person, li, current) {
+      const row = { person, li, current };
+      rows.push(row);
+      applyRow(row);
+    }
+  };
+}
+
 async function buildFolderTree() {
   const treeList = document.getElementById('treeRootList');
   if (!treeList) return;
@@ -137,7 +236,15 @@ async function buildFolderTree() {
 });
     treeList.innerHTML = '';
 
-    for (const pItem of personItems) {
+    const splitValues = text => (text || '').split(',').map(v => v.trim()).filter(Boolean);
+    const people = personItems.map(item => ({
+      name: item.querySelector('.folder-name')?.textContent.trim() || '',
+      genders: splitValues(item.dataset.gender),
+      ethnicities: splitValues(item.dataset.ethnicity)
+    }));
+    const treeFilter = createTreeFilter(people);
+
+    for (const [index, pItem] of personItems.entries()) {
       const name = pItem.querySelector('.folder-name')?.textContent.trim() || 'Dossier';
       const personFullUrl = new URL(pItem.getAttribute('href'), indexUrl).href;
       const personPath = new URL(personFullUrl).pathname;
@@ -264,9 +371,11 @@ async function buildFolderTree() {
 
       row.append(toggleBtn, link);
       li.append(row, subList);
+      const isCurrent = personPath === currentPath || breadcrumbPaths.includes(personPath);
+      treeFilter.addRow(people[index], li, isCurrent);
       treeList.appendChild(li);
 
-      if (personPath === currentPath || breadcrumbPaths.includes(personPath)) {
+      if (isCurrent) {
         await loadPersonBranches();
         li.classList.add('open');
         toggleBtn.textContent = '-';
