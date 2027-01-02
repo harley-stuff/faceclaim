@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Faceclaim</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -63,37 +63,37 @@
 
 <div class="filter-group">
             <div class="filter-group-title">Ethnie</div>
-            <div class="win-multiselect" id="msEthnicity" data-default="Toutes les ethnies">
-              <button type="button" class="win-multiselect-btn">Toutes les ethnies</button>
-              <div class="win-multiselect-panel">
-                <input type="text" class="win-multiselect-search" placeholder="Filtrer...">
-                <label class="win-checkbox win-multiselect-mode" title="Décoché : au moins une des cases cochées suffit"><input type="checkbox" class="match-all"> Avoir toutes les cases cochées</label>
-                <div class="win-multiselect-list"></div>
+            <div class="tag-filter" id="msEthnicity">
+              <div class="tag-panel">
+                <input type="text" class="search-input tag-search" placeholder="Rechercher dans la liste..." aria-label="Rechercher dans la liste">
+                <label class="win-checkbox tag-mode" title="Décoché : au moins une des étiquettes choisies suffit"><input type="checkbox" class="match-all" checked> Avoir toutes les étiquettes choisies</label>
+                <div class="tag-list"></div>
               </div>
+              <button type="button" class="theme-btn tag-more" hidden></button>
             </div>
           </div>
 
           <div class="filter-group">
             <div class="filter-group-title">Ethnie détaillée</div>
-            <div class="win-multiselect" id="msEthnicityDetail" data-default="Toutes">
-              <button type="button" class="win-multiselect-btn">Toutes</button>
-              <div class="win-multiselect-panel">
-                <input type="text" class="win-multiselect-search" placeholder="Filtrer...">
-                <label class="win-checkbox win-multiselect-mode" title="Décoché : au moins une des cases cochées suffit"><input type="checkbox" class="match-all"> Avoir toutes les cases cochées</label>
-                <div class="win-multiselect-list"></div>
+            <div class="tag-filter" id="msEthnicityDetail">
+              <div class="tag-panel">
+                <input type="text" class="search-input tag-search" placeholder="Rechercher dans la liste..." aria-label="Rechercher dans la liste">
+                <label class="win-checkbox tag-mode" title="Décoché : au moins une des étiquettes choisies suffit"><input type="checkbox" class="match-all" checked> Avoir toutes les étiquettes choisies</label>
+                <div class="tag-list"></div>
               </div>
+              <button type="button" class="theme-btn tag-more" hidden></button>
             </div>
           </div>
 
           <div class="filter-group">
             <div class="filter-group-title">Nationalité</div>
-            <div class="win-multiselect" id="msNationality" data-default="Toutes les nationalités">
-              <button type="button" class="win-multiselect-btn">Toutes les nationalités</button>
-              <div class="win-multiselect-panel">
-                <input type="text" class="win-multiselect-search" placeholder="Filtrer...">
-                <label class="win-checkbox win-multiselect-mode" title="Décoché : au moins une des cases cochées suffit"><input type="checkbox" class="match-all"> Avoir toutes les cases cochées</label>
-                <div class="win-multiselect-list"></div>
+            <div class="tag-filter" id="msNationality">
+              <div class="tag-panel">
+                <input type="text" class="search-input tag-search" placeholder="Rechercher dans la liste..." aria-label="Rechercher dans la liste">
+                <label class="win-checkbox tag-mode" title="Décoché : au moins une des étiquettes choisies suffit"><input type="checkbox" class="match-all"> Avoir toutes les étiquettes choisies</label>
+                <div class="tag-list"></div>
               </div>
+              <button type="button" class="theme-btn tag-more" hidden></button>
             </div>
           </div>
 
@@ -860,6 +860,21 @@
     </div>
   </div>
 
+  <div class="win98-modal-overlay" id="tagModal">
+    <div class="win98-modal tag-modal" role="dialog" aria-modal="true" aria-labelledby="tagModalTitle">
+      <div class="win98-modal-titlebar">
+        <span id="tagModalTitle"></span>
+        <button type="button" class="sidebar-close" id="tagModalClose" title="Fermer" aria-label="Fermer">✕</button>
+      </div>
+      <div class="tag-modal-body" id="tagModalBody"></div>
+      <div class="tag-modal-footer">
+        <span id="tagModalCount" role="status"></span>
+        <button type="button" class="theme-btn" id="tagModalClear">↺ Tout décocher</button>
+        <button type="button" class="theme-btn" id="tagModalDone">Voir les dossiers</button>
+      </div>
+    </div>
+  </div>
+
 <script src="tree.js?v=2"></script>
   <script>
     const folderGrid = document.getElementById('folderGrid');
@@ -912,52 +927,96 @@ const personCards = Array.from(document.querySelectorAll('.folder-item'));
     const SELECT_FILTERS = ['filterAge', 'filterGender'];
     const byId = id => document.getElementById(id);
 
-    function initMultiSelect(containerId, valuesSet) {
-      const container = byId(containerId);
-      const searchInput = container.querySelector('.win-multiselect-search');
-      const list = container.querySelector('.win-multiselect-list');
+    // Au-delà, seules les étiquettes les plus fréquentes restent dans le panneau latéral.
+    const MAX_TAGS = 8;
+    const tagPanels = {};
 
-      container.querySelector('.win-multiselect-btn').addEventListener('click', () => {
-        container.classList.toggle('open');
-      });
+    function initTagFilter(id, field, valuesSet) {
+      const container = byId(id);
+      const panel = container.querySelector('.tag-panel');
+      const searchInput = panel.querySelector('.tag-search');
+      const list = panel.querySelector('.tag-list');
+      const moreBtn = container.querySelector('.tag-more');
+      tagPanels[id] = panel;
 
-      searchInput.addEventListener('input', () => {
-        const term = normalizeText(searchInput.value);
-        list.querySelectorAll('.win-checkbox').forEach(lbl => {
-          lbl.style.display = normalizeText(lbl.dataset.label).includes(term) ? 'flex' : 'none';
-        });
-      });
+      const values = Array.from(valuesSet).sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' }));
+      const frequency = val => personCards.filter(card => getCardValues(card, field).includes(val.toLowerCase())).length;
+      const ranking = values.map(val => [val, frequency(val)]).sort((a, b) => b[1] - a[1]).map(([val]) => val);
 
-      container.querySelector('.match-all').addEventListener('change', applyAllFilters);
-
-      list.innerHTML = '';
-      Array.from(valuesSet).sort((a, b) => a.localeCompare(b, 'fr')).forEach(val => {
+      // Ordre alphabétique dans le grand panneau, par fréquence (order) dans le panneau latéral.
+      values.forEach(val => {
+        const rank = ranking.indexOf(val);
         const label = document.createElement('label');
-        label.className = 'win-checkbox';
+        label.className = 'tag' + (rank >= MAX_TAGS ? ' extra' : '');
+        label.style.order = rank;
         label.dataset.label = val;
         const cb = document.createElement('input');
         cb.type = 'checkbox';
         cb.value = val.toLowerCase();
         cb.addEventListener('change', applyAllFilters);
-        const text = document.createElement('span');
-        text.textContent = val;
-        label.append(cb, text);
+        label.append(cb, document.createElement('span'));
         list.appendChild(label);
       });
+
+      searchInput.addEventListener('input', () => {
+        const term = normalizeText(searchInput.value);
+        list.querySelectorAll('.tag').forEach(tag => {
+          tag.hidden = !normalizeText(tag.dataset.label).includes(term);
+        });
+      });
+      panel.querySelector('.match-all').addEventListener('change', applyAllFilters);
+
+      moreBtn.hidden = values.length <= MAX_TAGS;
+      moreBtn.textContent = `Voir tout (${values.length})`;
+      moreBtn.addEventListener('click', () => openTagModal(id));
     }
 
-    function getCheckedBoxes(containerId) {
-      return Array.from(document.querySelectorAll(`#${containerId} .win-multiselect-list input:checked`));
+    function getCheckedBoxes(id) {
+      return Array.from(tagPanels[id].querySelectorAll('.tag-list input:checked'));
     }
 
-    function updateMultiSelectLabel(containerId) {
-      const container = byId(containerId);
-      const checked = getCheckedBoxes(containerId);
-      let text = container.dataset.default;
-      if (checked.length === 1) text = checked[0].parentElement.dataset.label;
-      if (checked.length > 1) text = `${checked.length} sélectionnées`;
-      container.querySelector('.win-multiselect-btn').textContent = text;
+    // Le grand panneau reprend la liste du panneau latéral, puis la lui rend à la fermeture.
+    let openTagId = null;
+
+    function openTagModal(id) {
+      openTagId = id;
+      byId('tagModalTitle').textContent = byId(id).parentElement.querySelector('.filter-group-title').textContent;
+      byId('tagModalBody').replaceChildren(tagPanels[id]);
+      byId('tagModal').classList.add('open');
+      // Sur écran tactile, éviter d'ouvrir le clavier d'office.
+      const touch = window.matchMedia('(hover: none)').matches;
+      (touch ? byId('tagModalClose') : tagPanels[id].querySelector('.tag-search')).focus();
     }
+
+    function closeTagModal() {
+      if (!openTagId) return;
+      const container = byId(openTagId);
+      const searchInput = tagPanels[openTagId].querySelector('.tag-search');
+      searchInput.value = '';
+      searchInput.dispatchEvent(new Event('input'));
+      container.prepend(tagPanels[openTagId]);
+      byId('tagModal').classList.remove('open');
+      openTagId = null;
+      container.querySelector('.tag-more').focus();
+    }
+
+    byId('tagModalClose').addEventListener('click', closeTagModal);
+    byId('tagModalDone').addEventListener('click', closeTagModal);
+    byId('tagModal').addEventListener('click', e => { if (e.target === byId('tagModal')) closeTagModal(); });
+    byId('tagModalClear').addEventListener('click', () => {
+      getCheckedBoxes(openTagId).forEach(cb => { cb.checked = false; });
+      applyAllFilters();
+    });
+    document.addEventListener('keydown', e => {
+      if (!openTagId) return;
+      if (e.key === 'Escape') closeTagModal();
+      if (e.key === 'Tab') {    // garder le clavier dans le panneau ouvert
+        const items = Array.from(byId('tagModal').querySelectorAll('button, input')).filter(el => el.offsetParent);
+        const first = items[0], last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
 
     function fillSelect(id, valuesSet) {
       const select = byId(id);
@@ -1085,9 +1144,9 @@ const personCards = Array.from(document.querySelectorAll('.folder-item'));
       // Les filtres sont utilisables tout de suite, sans attendre les compteurs.
       fillSelect('filterAge', []);
       fillSelect('filterGender', genders);
-      initMultiSelect('msEthnicity', ethnicities);
-      initMultiSelect('msEthnicityDetail', ethDetails);
-      initMultiSelect('msNationality', nationalities);
+      initTagFilter('msEthnicity', 'ethnicity', ethnicities);
+      initTagFilter('msEthnicityDetail', 'ethnicityDetail', ethDetails);
+      initTagFilter('msNationality', 'nationality', nationalities);
       restoreFilters();
       applyAllFilters();
 
@@ -1116,7 +1175,7 @@ const personCards = Array.from(document.querySelectorAll('.folder-item'));
     }
 
     // Les sélections sont gardées tant que l'onglet reste ouvert.
-    const FILTERS_KEY = 'indexFilters';
+    const FILTERS_KEY = 'indexFilters-v2';
 
     function saveFilters() {
       const state = { search: byId('searchInput').value, content: [], selects: {}, multi: {} };
@@ -1124,7 +1183,7 @@ const personCards = Array.from(document.querySelectorAll('.folder-item'));
       SELECT_FILTERS.forEach(id => { state.selects[id] = byId(id).value; });
       Object.keys(MULTI_FILTERS).forEach(id => {
         state.multi[id] = {
-          all: byId(id).querySelector('.match-all').checked,
+          all: tagPanels[id].querySelector('.match-all').checked,
           values: getCheckedBoxes(id).map(cb => cb.value)
         };
       });
@@ -1144,8 +1203,8 @@ const personCards = Array.from(document.querySelectorAll('.folder-item'));
       });
       Object.keys(MULTI_FILTERS).forEach(id => {
         const saved = state.multi?.[id];
-        byId(id).querySelector('.match-all').checked = Boolean(saved?.all);
-        byId(id).querySelectorAll('.win-multiselect-list input').forEach(cb => {
+        tagPanels[id].querySelector('.match-all').checked = Boolean(saved?.all);
+        tagPanels[id].querySelectorAll('.tag-list input').forEach(cb => {
           cb.checked = (saved?.values || []).includes(cb.value);
         });
       });
@@ -1185,7 +1244,7 @@ const personCards = Array.from(document.querySelectorAll('.folder-item'));
 
       Object.entries(MULTI_FILTERS).forEach(([id, field]) => {
         const selected = getCheckedBoxes(id).map(cb => cb.value);
-        const needAll = byId(id).querySelector('.match-all').checked;
+        const needAll = tagPanels[id].querySelector('.match-all').checked;
         tests[id] = card => {
           if (selected.length === 0) return true;
           const values = getCardValues(card, field);
@@ -1218,11 +1277,11 @@ const personCards = Array.from(document.querySelectorAll('.folder-item'));
       });
 
       Object.entries(MULTI_FILTERS).forEach(([id, field]) => {
-        const needAll = byId(id).querySelector('.match-all').checked;
+        const needAll = tagPanels[id].querySelector('.match-all').checked;
         const values = cardsExcept(id)
           .filter(card => !needAll || tests[id](card))
           .map(card => getCardValues(card, field));
-        byId(id).querySelectorAll('.win-multiselect-list .win-checkbox').forEach(label => {
+        tagPanels[id].querySelectorAll('.tag').forEach(label => {
           const value = label.querySelector('input').value;
           const count = values.filter(list => list.includes(value)).length;
           label.querySelector('span').textContent = `${label.dataset.label} (${count})`;
@@ -1290,7 +1349,10 @@ const personCards = Array.from(document.querySelectorAll('.folder-item'));
         }
       });
 
-      Object.keys(MULTI_FILTERS).forEach(updateMultiSelectLabel);
+      Object.entries(tagPanels).forEach(([id, panel]) => {
+        const mode = panel.querySelector('.match-all');
+        panel.classList.toggle('show-mode', mode.checked !== mode.defaultChecked || getCheckedBoxes(id).length > 1);
+      });
       updateOptionCounts(tests);
       updateActiveFilters();
       saveFilters();
@@ -1301,6 +1363,7 @@ const personCards = Array.from(document.querySelectorAll('.folder-item'));
       if (totals.countGifs > 0) footerParts.push(plural(totals.countGifs, 'gif'));
       if (totals.countCrackships > 0) footerParts.push(plural(totals.countCrackships, 'crackship'));
       itemCount.textContent = footerParts.join(' • ');
+      byId('tagModalCount').textContent = footerParts[0];
     }
 
     function resetFilters() {
@@ -1308,10 +1371,7 @@ const personCards = Array.from(document.querySelectorAll('.folder-item'));
       Object.keys(CONTENT_FILTERS).forEach(id => { byId(id).checked = false; });
       SELECT_FILTERS.forEach(id => { byId(id).value = 'all'; });
       Object.keys(MULTI_FILTERS).forEach(id => {
-        const container = byId(id);
-        container.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = false; });
-        container.querySelector('.win-multiselect-search').value = '';
-        container.querySelectorAll('.win-multiselect-list .win-checkbox').forEach(lbl => { lbl.style.display = 'flex'; });
+        tagPanels[id].querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = cb.defaultChecked; });
       });
       applyAllFilters();
     }
