@@ -116,6 +116,91 @@ window.attachSmartTooltip = function (triggerEl, htmlContent) {
   return tooltip;
 };
 
+// Fenêtre « Pas encore disponible », créée au premier besoin.
+let noticeBox = null;
+let noticeOpener = null;
+
+function closeNotice() {
+  noticeBox.classList.remove('open');
+  noticeOpener?.focus({ preventScroll: true });
+}
+
+function showUnavailable(name, opener) {
+  if (!noticeBox) {
+    noticeBox = document.createElement('div');
+    noticeBox.className = 'win98-modal-overlay';
+    noticeBox.innerHTML = `
+      <div class="win98-modal notice" role="alertdialog" aria-modal="true" aria-label="Pas encore disponible">
+        <div class="win98-modal-titlebar">
+          <span>Pas encore disponible</span>
+          <button type="button" class="sidebar-close" title="Fermer" aria-label="Fermer">✕</button>
+        </div>
+        <div class="win98-modal-body">
+          <p><strong></strong><br>Ce dossier n'est pas encore disponible.</p>
+          <button type="button" class="theme-btn">OK</button>
+        </div>
+      </div>`;
+    document.body.appendChild(noticeBox);
+    const [closeBtn, okBtn] = noticeBox.querySelectorAll('button');
+    closeBtn.addEventListener('click', closeNotice);
+    okBtn.addEventListener('click', closeNotice);
+    noticeBox.addEventListener('click', e => { if (e.target === noticeBox) closeNotice(); });
+    noticeBox.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeNotice();
+      if (e.key === 'Tab') {    // garder le clavier dans la fenêtre
+        e.preventDefault();
+        (document.activeElement === okBtn ? closeBtn : okBtn).focus();
+      }
+    });
+  }
+  document.querySelectorAll('.person-tooltip.visible').forEach(t => t.classList.remove('visible'));
+  noticeOpener = opener;
+  noticeBox.querySelector('strong').textContent = name;
+  noticeBox.classList.add('open');
+  noticeBox.querySelector('.theme-btn').focus();
+}
+
+// Vrai seulement si le site répond que la page n'existe pas. Dans le doute (réseau, délai), faux.
+async function isMissing(url) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3000);
+  try {
+    const res = await fetch(url, { method: 'HEAD', cache: 'no-store', signal: controller.signal });
+    return res.status === 404;
+  } catch (e) {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// La page liée n'est vérifiée qu'au clic. Ctrl+clic, clic du milieu, etc. gardent leur effet normal.
+let lastClick = 0;
+document.addEventListener('click', async e => {
+  const link = e.target.closest?.('a.folder-item, a.tree-link, .breadcrumb a');
+  if (!link || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  if (link.target && link.target !== '_self') return;
+  if (!link.protocol.startsWith('http') || link.origin !== window.location.origin) return;
+
+  e.preventDefault();
+  const click = ++lastClick;
+  const missing = await isMissing(link.href);
+  if (click !== lastClick) return;    // un autre dossier a été choisi entre-temps
+  if (missing) {
+    showUnavailable((link.querySelector('.folder-name') || link).textContent.trim(), link);
+  } else {
+    window.location.assign(link.href);
+  }
+});
+
+// Même information dans l'arborescence, quand on déplie un dossier sans page.
+function addUnavailableRow(list) {
+  const li = document.createElement('li');
+  li.className = 'tree-unavailable';
+  li.textContent = 'Pas encore disponible';
+  list.appendChild(li);
+}
+
 function normalizeText(text) {
   return text.toLowerCase()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -273,6 +358,7 @@ async function buildFolderTree() {
         loaded = true;
         try {
           const pRes = await fetch(personFullUrl);
+          if (pRes.status === 404) addUnavailableRow(subList);
           if (!pRes.ok) return;
           const pDoc = new DOMParser().parseFromString(await pRes.text(), 'text/html');
           const branchItems = Array.from(pDoc.querySelectorAll('.folder-item'));
@@ -309,6 +395,7 @@ async function buildFolderTree() {
                 gLoaded = true;
                 try {
                   const bRes = await fetch(bFullUrl);
+                  if (bRes.status === 404) addUnavailableRow(gList);
                   if (bRes.ok) {
                     const bDoc = new DOMParser().parseFromString(await bRes.text(), 'text/html');
                     const sortedGalleries = Array.from(bDoc.querySelectorAll('.folder-item')).sort((a, b) =>
