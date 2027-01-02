@@ -802,41 +802,6 @@ body {
   color: var(--selection-text);
 }
 
-.explorer-body {
-  align-items: flex-start;
-}
-
-#folderSidebar:has(#folderTree) {
-  position: sticky;
-  top: 8px;
-  height: calc(100vh - 96px); 
-  max-height: calc(100vh - 96px);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-
-#folderSidebar:has(#folderTree).collapsed {
-  display: none;
-}
-
-#folderSidebar:has(#folderTree) .sidebar-title {
-  flex-shrink: 0;
-}
-
-#folderSidebar:has(#folderTree) .tree-view {
-  flex: 1;
-  overflow-y: auto;
-  overflow-x: auto;
-  padding-bottom: 12px;
-}
-
-.desktop-window.has-tabs #folderSidebar:has(#folderTree) {
-  height: calc(100vh - 128px);
-  max-height: calc(100vh - 128px);
-}
-
 html, body {
   height: 100%;
   margin: 0;
@@ -845,7 +810,9 @@ html, body {
 
 .desktop-window {
   height: 100vh;
-  max-height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -1015,4 +982,32 @@ html.in-iframe .copy-btn {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Écrans tactiles : pas de survol, le bouton de copie reste visible */
+@media (hover: none) {
+  .copy-btn { opacity: 1; }
+}
+.copy-btn:focus-visible { opacity: 1; }
+
+/* Téléphone : panneau au-dessus du contenu, sur la moitié de la hauteur au plus */
+@media (max-width: 768px) {
+  .explorer-body { flex-direction: column; }
+
+  .folder-sidebar {
+    width: 100%;
+    height: auto;
+    max-height: 50%;
+  }
+
+  .episode-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .tab-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
 }
