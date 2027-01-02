@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Faceclaim</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
@@ -113,7 +113,7 @@
            data-birth="1982-08-15"
            data-gender="Homme"
            data-ethnicity="Caucasien.ne"
-           data-ethnicity-detail="Lithuanienne, Irlandaise, Allemande, Italienne"
+           data-ethnicity-detail="Lituanienne, Irlandaise, Allemande, Italienne"
            data-nationality="Américaine">
           <div class="person-thumb"></div>
           <span class="folder-name">Matt Lauria</span>
@@ -333,7 +333,7 @@
            data-birth="1993-11-22"
            data-gender="Femme"
            data-ethnicity="Caucasien.ne"
-           data-ethnicity-detail="Française, Greque"
+           data-ethnicity-detail="Française, Grecque"
            data-nationality="Française">
           <div class="person-thumb"></div>
           <span class="folder-name">Adèle Exarchopoulos</span>
@@ -512,7 +512,7 @@
            data-ethnicity-detail="Norvégienne, Anglaise, Native Américaine, Chinoise, Assiniboine Sioux"
            data-nationality="Américaine">
           <div class="person-thumb"></div>
-          <span class="folder-name">Amber Midhunter</span>
+          <span class="folder-name">Amber Midthunder</span>
           <span class="folder-meta"></span>
         </a>
         
@@ -855,54 +855,18 @@
     </div>
   </div>
 
-<script>
-    const themeToggle = document.getElementById('themeToggle');
-    function applyTheme(theme) {
-      document.documentElement.setAttribute('data-theme', theme);
-      themeToggle.textContent = theme === 'dark' ? '☀️ Mode Jour' : '🌙 Mode Nuit';
-      localStorage.setItem('theme', theme);
-    }
-    applyTheme(localStorage.getItem('theme') || 'light');
-    themeToggle.addEventListener('click', () => {
-      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    });
+<script src="tree.js?v=2"></script>
+  <script>
+    const folderGrid = document.getElementById('folderGrid');
 
-  const viewToggle = document.getElementById('viewToggle');
-const folderGrid = document.getElementById('folderGrid');
-if (viewToggle && folderGrid) {
-  function applyFolderView(view) {
-    const isList = view === 'list';
-    folderGrid.classList.toggle('list-view', isList);
-    viewToggle.textContent = isList ? '⊞ Icônes' : '☰ Liste';
-    localStorage.setItem('folderView', view);
-  }
-  applyFolderView(localStorage.getItem('folderView') || 'grid');
-  viewToggle.addEventListener('click', () => {
-    applyFolderView(folderGrid.classList.contains('list-view') ? 'grid' : 'list');
-  });
-}
-
-    let isIframe = false;
-    try {
-      isIframe = window.self !== window.top;
-    } catch (e) {
-      isIframe = true;
+    // Ignore majuscules et accents : « zoe saldana » trouve « Zoe Saldaña ».
+    function normalizeText(text) {
+      return text.toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/ø/g, 'o').replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/ł/g, 'l')
+        .replace(/’/g, "'")
+        .trim();
     }
-
-    if (isIframe) {
-      document.documentElement.classList.add('in-iframe');
-    }
-
-    const sidebar = document.getElementById('folderSidebar');
-    if (isIframe && sidebar) {
-      sidebar.classList.add('collapsed');
-    }
-
-    function toggleSidebar() {
-      sidebar.classList.toggle('collapsed');
-    }
-    document.getElementById('sidebarToggle').addEventListener('click', toggleSidebar);
-    document.getElementById('sidebarClose').addEventListener('click', toggleSidebar);
 
     function calculateAge(birthString) {
       if (!birthString) return null;
@@ -929,10 +893,6 @@ const personCards = Array.from(document.querySelectorAll('.folder-item'));
     });
     personCards.forEach(card => folderGrid.appendChild(card));
 
-    window.addEventListener('scroll', () => {
-      document.querySelectorAll('.person-tooltip.visible').forEach(t => t.classList.remove('visible'));
-    }, true);
-
     function initMultiSelect(containerId, valuesSet) {
       const container = document.getElementById(containerId);
       const btn = container.querySelector('.win-multiselect-btn');
@@ -944,9 +904,9 @@ const personCards = Array.from(document.querySelectorAll('.folder-item'));
       });
 
       searchInput.addEventListener('input', () => {
-        const term = searchInput.value.toLowerCase();
+        const term = normalizeText(searchInput.value);
         list.querySelectorAll('.win-checkbox').forEach(lbl => {
-          lbl.style.display = lbl.textContent.toLowerCase().includes(term) ? 'flex' : 'none';
+          lbl.style.display = normalizeText(lbl.textContent).includes(term) ? 'flex' : 'none';
         });
       });
 
@@ -995,34 +955,111 @@ const personCards = Array.from(document.querySelectorAll('.folder-item'));
       });
     }
 
+    // resume.json est recalculé par GitHub à chaque mise à jour du site.
+    async function loadSummary() {
+      try {
+        const res = await fetch('resume.json', { cache: 'no-cache' });
+        return res.ok ? await res.json() : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    async function fetchDoc(url) {
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      return new DOMParser().parseFromString(await res.text(), 'text/html');
+    }
+
+    // Secours pour un dossier absent de resume.json : lit ses pages une par une.
+    async function readPersonPages(href) {
+      const result = { avatars: 0, gifs: 0, crackships: 0, vignettes: [] };
+      const personUrl = new URL(href, window.location.href).href;
+      const doc = await fetchDoc(personUrl);
+      if (!doc) return result;
+
+      await Promise.all(Array.from(doc.querySelectorAll('.folder-item')).map(async (sub) => {
+        try {
+          const type = (sub.dataset.branch || sub.textContent).toLowerCase();
+          const subUrl = new URL(sub.getAttribute('href'), personUrl).href;
+          const subDoc = await fetchDoc(subUrl);
+          if (!subDoc) return;
+
+          if (type.includes('avatar')) {
+            const imgs = Array.from(subDoc.querySelectorAll('#avatarGrid img'));
+            result.avatars += imgs.length;
+            if (imgs.length > 0) {
+              result.vignettes = imgs.map(img => new URL(img.getAttribute('src') || '', subUrl).href);
+            }
+            return;
+          }
+
+          let count = subDoc.querySelectorAll('#gifGrid img').length;
+          if (count === 0) {
+            const links = Array.from(subDoc.querySelectorAll('.folder-item'))
+              .map(a => a.getAttribute('href'))
+              .filter(Boolean);
+            await Promise.all(links.map(async (gHref) => {
+              try {
+                const gDoc = await fetchDoc(new URL(gHref, subUrl).href);
+                if (gDoc) count += gDoc.querySelectorAll('#gifGrid img').length;
+              } catch (e) {}
+            }));
+          }
+
+          if (type.includes('crackship')) result.crackships += count;
+          else if (type.includes('gif')) result.gifs += count;
+        } catch (e) {}
+      }));
+      return result;
+    }
+
+    function showContent(card, content) {
+      const { avatars, gifs, crackships, vignettes } = content;
+      card.dataset.countAvatars = avatars;
+      card.dataset.countGifs = gifs;
+      card.dataset.countCrackships = crackships;
+      card.dataset.hasAvatars = avatars > 0;
+      card.dataset.hasGifs = gifs > 0;
+      card.dataset.hasCrackships = crackships > 0;
+
+      if (vignettes.length > 0) {
+        const img = document.createElement('img');
+        img.loading = 'lazy';
+        img.alt = card.querySelector('.folder-name').textContent.trim();
+        img.src = vignettes[Math.floor(Math.random() * vignettes.length)];
+        card.querySelector('.person-thumb').replaceChildren(img);
+      }
+
+      const badges = [];
+      if (avatars > 0) badges.push(`${avatars} avatar${avatars > 1 ? 's' : ''}`);
+      if (gifs > 0) badges.push(`${gifs} gif${gifs > 1 ? 's' : ''}`);
+      if (crackships > 0) badges.push(`${crackships} crackship${crackships > 1 ? 's' : ''}`);
+
+      card.querySelector('.folder-meta').textContent = badges.join(' • ');
+      if (badges.length > 0) {
+        tooltips.get(card).querySelector('.tooltip-content-info').textContent = `• Contenu : ${badges.join(', ')}`;
+      }
+    }
+
+    const tooltips = new Map();
+
     async function initIndex() {
       const genders = new Set(), ethnicities = new Set(), ethDetails = new Set(), nationalities = new Set();
+      const addValues = (set, text) => (text || '').split(',').forEach(v => { if (v.trim()) set.add(v.trim()); });
 
-      await Promise.all(personCards.map(async (card) => {
+      personCards.forEach(card => {
         const name = card.querySelector('.folder-name').textContent.trim();
-        const thumbBox = card.querySelector('.person-thumb');
-        const metaBox = card.querySelector('.folder-meta');
         const age = calculateAge(card.dataset.birth);
         card.dataset.age = age || '';
 
-        card.dataset.countAvatars = '0';
-        card.dataset.countGifs = '0';
-        card.dataset.countCrackships = '0';
-
         if (card.dataset.gender) genders.add(card.dataset.gender.trim());
-        if (card.dataset.ethnicity) {
-          card.dataset.ethnicity.split(',').forEach(e => { if (e.trim()) ethnicities.add(e.trim()); });
-        }
-        if (card.dataset.ethnicityDetail) {
-          card.dataset.ethnicityDetail.split(',').forEach(e => { if (e.trim()) ethDetails.add(e.trim()); });
-        }
-        if (card.dataset.nationality) {
-          card.dataset.nationality.split(',').forEach(n => { if (n.trim()) nationalities.add(n.trim()); });
-        }
+        addValues(ethnicities, card.dataset.ethnicity);
+        addValues(ethDetails, card.dataset.ethnicityDetail);
+        addValues(nationalities, card.dataset.nationality);
 
-        const tooltip = document.createElement('div');
-        tooltip.className = 'person-tooltip';
-        tooltip.innerHTML = `
+        card.querySelector('.person-thumb').innerHTML = genericUserSVG;
+        tooltips.set(card, attachSmartTooltip(card, `
           <strong>${name}</strong>
           ${age ? `• Âge : ${age} ans<br>` : ''}
           ${card.dataset.gender ? `• Genre : ${card.dataset.gender}<br>` : ''}
@@ -1030,126 +1067,39 @@ const personCards = Array.from(document.querySelectorAll('.folder-item'));
           ${card.dataset.ethnicityDetail ? `• Détail : ${card.dataset.ethnicityDetail}<br>` : ''}
           ${card.dataset.nationality ? `• Nationalité : ${card.dataset.nationality}<br>` : ''}
           <span class="tooltip-content-info"></span>
-        `;
-        document.body.appendChild(tooltip);
+        `));
+      });
 
-        card.addEventListener('mouseenter', () => {
-          tooltip.classList.add('visible');
-          const cardRect = card.getBoundingClientRect();
-          const tipRect = tooltip.getBoundingClientRect();
-          const margin = 8;
-
-          let left = cardRect.left + (cardRect.width / 2) - (tipRect.width / 2);
-          let top = cardRect.top - tipRect.height - 6;
-
-          if (top < margin) top = cardRect.bottom + 6;
-          if (top + tipRect.height > window.innerHeight - margin) {
-            top = window.innerHeight - tipRect.height - margin;
-          }
-          if (left < margin) left = margin;
-          if (left + tipRect.width > window.innerWidth - margin) {
-            left = window.innerWidth - tipRect.width - margin;
-          }
-
-          tooltip.style.left = `${left}px`;
-          tooltip.style.top = `${top}px`;
-        });
-
-        card.addEventListener('mouseleave', () => {
-          tooltip.classList.remove('visible');
-        });
-
-        thumbBox.innerHTML = genericUserSVG;
-
-        try {
-          const personUrl = new URL(card.getAttribute('href'), window.location.href).href;
-          const res = await fetch(personUrl);
-          if (!res.ok) throw new Error();
-          const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-          const subLinks = Array.from(doc.querySelectorAll('.folder-item'));
-
-          let avatarsTotal = 0;
-          let gifsTotal = 0;
-          let crackshipsTotal = 0;
-
-          await Promise.all(subLinks.map(async (sub) => {
-            const type = (sub.dataset.branch || sub.textContent).toLowerCase();
-            const subUrl = new URL(sub.getAttribute('href'), personUrl).href;
-
-            try {
-              const subRes = await fetch(subUrl);
-              if (!subRes.ok) return;
-              const subDoc = new DOMParser().parseFromString(await subRes.text(), 'text/html');
-
-              if (type.includes('avatar')) {
-                const imgs = Array.from(subDoc.querySelectorAll('#avatarGrid img'));
-                avatarsTotal += imgs.length;
-                if (imgs.length > 0) {
-                  const randomImg = imgs[Math.floor(Math.random() * imgs.length)];
-                  thumbBox.innerHTML = `<img src="${randomImg.src}" alt="${name}" loading="lazy">`;
-                }
-              } else {
-                let branchCount = subDoc.querySelectorAll('#gifGrid img').length;
-
-                if (branchCount === 0) {
-                  const galleryLinks = Array.from(subDoc.querySelectorAll('.folder-item'))
-                    .map(a => a.getAttribute('href'))
-                    .filter(Boolean);
-
-                  await Promise.all(galleryLinks.map(async (gHref) => {
-                    try {
-                      const gRes = await fetch(new URL(gHref, subUrl).href);
-                      if (!gRes.ok) return;
-                      const gDoc = new DOMParser().parseFromString(await gRes.text(), 'text/html');
-                      branchCount += gDoc.querySelectorAll('#gifGrid img').length;
-                    } catch (e) {}
-                  }));
-                }
-
-                if (type.includes('crackship')) {
-                  crackshipsTotal += branchCount;
-                } else if (type.includes('gif')) {
-                  gifsTotal += branchCount;
-                }
-              }
-            } catch (e) {}
-          }));
-
-          card.dataset.countAvatars = avatarsTotal;
-          card.dataset.countGifs = gifsTotal;
-          card.dataset.countCrackships = crackshipsTotal;
-          card.dataset.hasAvatars = avatarsTotal > 0;
-          card.dataset.hasGifs = gifsTotal > 0;
-          card.dataset.hasCrackships = crackshipsTotal > 0;
-
-          const availableBadges = [];
-          if (avatarsTotal > 0) availableBadges.push(`${avatarsTotal} avatar${avatarsTotal > 1 ? 's' : ''}`);
-          if (gifsTotal > 0) availableBadges.push(`${gifsTotal} gif${gifsTotal > 1 ? 's' : ''}`);
-          if (crackshipsTotal > 0) availableBadges.push(`${crackshipsTotal} crackship${crackshipsTotal > 1 ? 's' : ''}`);
-
-          metaBox.textContent = availableBadges.join(' • ');
-          const tipContent = tooltip.querySelector('.tooltip-content-info');
-          if (availableBadges.length > 0) {
-            tipContent.textContent = `• Contenu : ${availableBadges.join(', ')}`;
-          } else {
-            tipContent.remove();
-          }
-        } catch (e) {
-          metaBox.textContent = '';
-          tooltip.querySelector('.tooltip-content-info')?.remove();
-        }
-      }));
-
+      // Les filtres sont utilisables tout de suite, sans attendre les compteurs.
       fillSelect('filterGender', genders);
       initMultiSelect('msEthnicity', ethnicities);
       initMultiSelect('msEthnicityDetail', ethDetails);
       initMultiSelect('msNationality', nationalities);
-
       applyAllFilters();
+
+      const summary = await loadSummary();
+      const missing = [];
+      personCards.forEach(card => {
+        const content = summary[card.getAttribute('href')];
+        if (content) showContent(card, content);
+        else missing.push(card);
+      });
+      applyAllFilters();
+
+      // Six dossiers à la fois, pour ne pas saturer la connexion.
+      await Promise.all(Array.from({ length: 6 }, async () => {
+        while (missing.length > 0) {
+          const card = missing.shift();
+          try {
+            showContent(card, await readPersonPages(card.getAttribute('href')));
+            applyAllFilters();
+          } catch (e) {}
+        }
+      }));
     }
 
     function applyAllFilters() {
-      const search = document.getElementById('searchInput').value.toLowerCase();
+      const search = normalizeText(document.getElementById('searchInput').value);
       const reqAvatars = document.getElementById('chkAvatars').checked;
       const reqGifs = document.getElementById('chkGifs').checked;
       const reqCrackships = document.getElementById('chkCrackships').checked;
@@ -1166,7 +1116,7 @@ const personCards = Array.from(document.querySelectorAll('.folder-item'));
       let totalCrackships = 0;
 
       personCards.forEach(card => {
-        const name = card.querySelector('.folder-name').textContent.toLowerCase();
+        const name = normalizeText(card.querySelector('.folder-name').textContent);
         const age = parseInt(card.dataset.age, 10);
 
         let match = name.includes(search);
