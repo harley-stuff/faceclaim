@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Faceclaim</title>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -25,6 +25,8 @@
       </div>
     </div>
 
+    <div class="active-filters" id="activeFilters" aria-label="Filtres actifs" hidden></div>
+
     <div class="explorer-body">
 
       <aside class="folder-sidebar" id="folderSidebar">
@@ -36,9 +38,9 @@
         <div class="filter-panel-content">
           <div class="filter-group">
             <div class="filter-group-title">Contenu disponible</div>
-            <label class="win-checkbox"><input type="checkbox" id="chkAvatars"> Avec Avatars</label>
-            <label class="win-checkbox"><input type="checkbox" id="chkGifs"> Avec Gifs</label>
-            <label class="win-checkbox"><input type="checkbox" id="chkCrackships"> Avec Crackships</label>
+            <label class="win-checkbox"><input type="checkbox" id="chkAvatars"> <span data-label="Avec Avatars">Avec Avatars</span></label>
+            <label class="win-checkbox"><input type="checkbox" id="chkGifs"> <span data-label="Avec Gifs">Avec Gifs</span></label>
+            <label class="win-checkbox"><input type="checkbox" id="chkCrackships"> <span data-label="Avec Crackships">Avec Crackships</span></label>
           </div>
 
           <div class="filter-group">
@@ -65,6 +67,7 @@
               <button type="button" class="win-multiselect-btn">Toutes les ethnies</button>
               <div class="win-multiselect-panel">
                 <input type="text" class="win-multiselect-search" placeholder="Filtrer...">
+                <label class="win-checkbox win-multiselect-mode" title="Décoché : au moins une des cases cochées suffit"><input type="checkbox" class="match-all"> Avoir toutes les cases cochées</label>
                 <div class="win-multiselect-list"></div>
               </div>
             </div>
@@ -76,6 +79,7 @@
               <button type="button" class="win-multiselect-btn">Toutes</button>
               <div class="win-multiselect-panel">
                 <input type="text" class="win-multiselect-search" placeholder="Filtrer...">
+                <label class="win-checkbox win-multiselect-mode" title="Décoché : au moins une des cases cochées suffit"><input type="checkbox" class="match-all"> Avoir toutes les cases cochées</label>
                 <div class="win-multiselect-list"></div>
               </div>
             </div>
@@ -87,6 +91,7 @@
               <button type="button" class="win-multiselect-btn">Toutes les nationalités</button>
               <div class="win-multiselect-panel">
                 <input type="text" class="win-multiselect-search" placeholder="Filtrer...">
+                <label class="win-checkbox win-multiselect-mode" title="Décoché : au moins une des cases cochées suffit"><input type="checkbox" class="match-all"> Avoir toutes les cases cochées</label>
                 <div class="win-multiselect-list"></div>
               </div>
             </div>
@@ -893,66 +898,73 @@ const personCards = Array.from(document.querySelectorAll('.folder-item'));
     });
     personCards.forEach(card => folderGrid.appendChild(card));
 
+    // Filtres à choix multiples : identifiant du panneau -> champ de la fiche.
+    const MULTI_FILTERS = {
+      msEthnicity: 'ethnicity',
+      msEthnicityDetail: 'ethnicityDetail',
+      msNationality: 'nationality'
+    };
+    const CONTENT_FILTERS = {
+      chkAvatars: 'hasAvatars',
+      chkGifs: 'hasGifs',
+      chkCrackships: 'hasCrackships'
+    };
+    const SELECT_FILTERS = ['filterAge', 'filterGender'];
+    const byId = id => document.getElementById(id);
+
     function initMultiSelect(containerId, valuesSet) {
-      const container = document.getElementById(containerId);
-      const btn = container.querySelector('.win-multiselect-btn');
+      const container = byId(containerId);
       const searchInput = container.querySelector('.win-multiselect-search');
       const list = container.querySelector('.win-multiselect-list');
 
-      btn.addEventListener('click', () => {
+      container.querySelector('.win-multiselect-btn').addEventListener('click', () => {
         container.classList.toggle('open');
       });
 
       searchInput.addEventListener('input', () => {
         const term = normalizeText(searchInput.value);
         list.querySelectorAll('.win-checkbox').forEach(lbl => {
-          lbl.style.display = normalizeText(lbl.textContent).includes(term) ? 'flex' : 'none';
+          lbl.style.display = normalizeText(lbl.dataset.label).includes(term) ? 'flex' : 'none';
         });
       });
+
+      container.querySelector('.match-all').addEventListener('change', applyAllFilters);
 
       list.innerHTML = '';
       Array.from(valuesSet).sort((a, b) => a.localeCompare(b, 'fr')).forEach(val => {
         const label = document.createElement('label');
         label.className = 'win-checkbox';
+        label.dataset.label = val;
         const cb = document.createElement('input');
         cb.type = 'checkbox';
         cb.value = val.toLowerCase();
-
-        cb.addEventListener('change', () => {
-          updateMultiSelectLabel(container);
-          applyAllFilters();
-        });
-
-        label.append(cb, document.createTextNode(' ' + val));
+        cb.addEventListener('change', applyAllFilters);
+        const text = document.createElement('span');
+        text.textContent = val;
+        label.append(cb, text);
         list.appendChild(label);
       });
     }
 
-    function updateMultiSelectLabel(container) {
-      const btn = container.querySelector('.win-multiselect-btn');
-      const checked = Array.from(container.querySelectorAll('input[type="checkbox"]:checked'));
-      if (checked.length === 0) {
-        btn.textContent = container.dataset.default;
-      } else if (checked.length === 1) {
-        btn.textContent = checked[0].parentElement.textContent.trim();
-      } else {
-        btn.textContent = `${checked.length} sélectionnée${checked.length > 1 ? 's' : ''}`;
-      }
+    function getCheckedBoxes(containerId) {
+      return Array.from(document.querySelectorAll(`#${containerId} .win-multiselect-list input:checked`));
     }
 
-    function getCheckedValues(containerId) {
-      return Array.from(document.querySelectorAll(`#${containerId} input[type="checkbox"]:checked`))
-        .map(cb => cb.value);
+    function updateMultiSelectLabel(containerId) {
+      const container = byId(containerId);
+      const checked = getCheckedBoxes(containerId);
+      let text = container.dataset.default;
+      if (checked.length === 1) text = checked[0].parentElement.dataset.label;
+      if (checked.length > 1) text = `${checked.length} sélectionnées`;
+      container.querySelector('.win-multiselect-btn').textContent = text;
     }
 
     function fillSelect(id, valuesSet) {
-      const select = document.getElementById(id);
+      const select = byId(id);
       Array.from(valuesSet).sort((a, b) => a.localeCompare(b, 'fr')).forEach(val => {
-        const opt = document.createElement('option');
-        opt.value = val.toLowerCase();
-        opt.textContent = val;
-        select.appendChild(opt);
+        select.add(new Option(val, val.toLowerCase()));
       });
+      Array.from(select.options).forEach(opt => { opt.dataset.label = opt.textContent; });
     }
 
     // resume.json est recalculé par GitHub à chaque mise à jour du site.
@@ -1071,10 +1083,12 @@ const personCards = Array.from(document.querySelectorAll('.folder-item'));
       });
 
       // Les filtres sont utilisables tout de suite, sans attendre les compteurs.
+      fillSelect('filterAge', []);
       fillSelect('filterGender', genders);
       initMultiSelect('msEthnicity', ethnicities);
       initMultiSelect('msEthnicityDetail', ethDetails);
       initMultiSelect('msNationality', nationalities);
+      restoreFilters();
       applyAllFilters();
 
       const summary = await loadSummary();
@@ -1084,6 +1098,7 @@ const personCards = Array.from(document.querySelectorAll('.folder-item'));
         if (content) showContent(card, content);
         else missing.push(card);
       });
+      countsReady = missing.length === 0;
       applyAllFilters();
 
       // Six dossiers à la fois, pour ne pas saturer la connexion.
@@ -1096,96 +1111,214 @@ const personCards = Array.from(document.querySelectorAll('.folder-item'));
           } catch (e) {}
         }
       }));
+      countsReady = true;
+      applyAllFilters();
+    }
+
+    // Les sélections sont gardées tant que l'onglet reste ouvert.
+    const FILTERS_KEY = 'indexFilters';
+
+    function saveFilters() {
+      const state = { search: byId('searchInput').value, content: [], selects: {}, multi: {} };
+      state.content = Object.keys(CONTENT_FILTERS).filter(id => byId(id).checked);
+      SELECT_FILTERS.forEach(id => { state.selects[id] = byId(id).value; });
+      Object.keys(MULTI_FILTERS).forEach(id => {
+        state.multi[id] = {
+          all: byId(id).querySelector('.match-all').checked,
+          values: getCheckedBoxes(id).map(cb => cb.value)
+        };
+      });
+      try { sessionStorage.setItem(FILTERS_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function restoreFilters() {
+      let state = null;
+      try { state = JSON.parse(sessionStorage.getItem(FILTERS_KEY)); } catch (e) {}
+      if (!state) return;
+      byId('searchInput').value = state.search || '';
+      Object.keys(CONTENT_FILTERS).forEach(id => { byId(id).checked = (state.content || []).includes(id); });
+      SELECT_FILTERS.forEach(id => {
+        const value = state.selects?.[id];
+        const exists = Array.from(byId(id).options).some(opt => opt.value === value);
+        byId(id).value = exists ? value : 'all';
+      });
+      Object.keys(MULTI_FILTERS).forEach(id => {
+        const saved = state.multi?.[id];
+        byId(id).querySelector('.match-all').checked = Boolean(saved?.all);
+        byId(id).querySelectorAll('.win-multiselect-list input').forEach(cb => {
+          cb.checked = (saved?.values || []).includes(cb.value);
+        });
+      });
+    }
+
+    function getCardValues(card, field) {
+      return (card.dataset[field] || '').split(',').map(v => v.trim().toLowerCase());
+    }
+
+    function matchesAge(card, range) {
+      const age = parseInt(card.dataset.age, 10);
+      if (range === 'all' || isNaN(age)) return true;
+      if (range === '41+') return age >= 41;
+      const [min, max] = range.split('-').map(Number);
+      return age >= min && age <= max;
+    }
+
+    function matchesGender(card, gender) {
+      return gender === 'all' || (card.dataset.gender || '').trim().toLowerCase() === gender;
+    }
+
+    // Un test par filtre, pour pouvoir compter les options en ignorant le filtre concerné.
+    function buildTests() {
+      const tests = {};
+      const search = normalizeText(byId('searchInput').value);
+      tests.searchInput = card => normalizeText(card.querySelector('.folder-name').textContent).includes(search);
+
+      Object.entries(CONTENT_FILTERS).forEach(([id, field]) => {
+        const checked = byId(id).checked;
+        tests[id] = card => !checked || card.dataset[field] === 'true';
+      });
+
+      const age = byId('filterAge').value;
+      const gender = byId('filterGender').value;
+      tests.filterAge = card => matchesAge(card, age);
+      tests.filterGender = card => matchesGender(card, gender);
+
+      Object.entries(MULTI_FILTERS).forEach(([id, field]) => {
+        const selected = getCheckedBoxes(id).map(cb => cb.value);
+        const needAll = byId(id).querySelector('.match-all').checked;
+        tests[id] = card => {
+          if (selected.length === 0) return true;
+          const values = getCardValues(card, field);
+          return needAll ? selected.every(v => values.includes(v)) : selected.some(v => values.includes(v));
+        };
+      });
+      return tests;
+    }
+
+    let countsReady = false;
+
+    // Affiche à côté de chaque option le nombre de personnes, compte tenu des autres filtres.
+    function updateOptionCounts(tests) {
+      const cardsExcept = id => personCards.filter(card =>
+        Object.entries(tests).every(([key, test]) => key === id || test(card)));
+
+      Object.entries(CONTENT_FILTERS).forEach(([id, field]) => {
+        const text = byId(id).parentElement.querySelector('[data-label]');
+        const count = cardsExcept(id).filter(card => card.dataset[field] === 'true').length;
+        text.textContent = countsReady ? `${text.dataset.label} (${count})` : text.dataset.label;
+        byId(id).parentElement.classList.toggle('no-match', countsReady && count === 0);
+      });
+
+      [['filterAge', matchesAge], ['filterGender', matchesGender]].forEach(([id, matches]) => {
+        const cards = cardsExcept(id);
+        Array.from(byId(id).options).forEach(opt => {
+          if (opt.value === 'all') return;
+          opt.textContent = `${opt.dataset.label} (${cards.filter(card => matches(card, opt.value)).length})`;
+        });
+      });
+
+      Object.entries(MULTI_FILTERS).forEach(([id, field]) => {
+        const needAll = byId(id).querySelector('.match-all').checked;
+        const values = cardsExcept(id)
+          .filter(card => !needAll || tests[id](card))
+          .map(card => getCardValues(card, field));
+        byId(id).querySelectorAll('.win-multiselect-list .win-checkbox').forEach(label => {
+          const value = label.querySelector('input').value;
+          const count = values.filter(list => list.includes(value)).length;
+          label.querySelector('span').textContent = `${label.dataset.label} (${count})`;
+          label.classList.toggle('no-match', count === 0);
+        });
+      });
+    }
+
+    // Barre des filtres actifs, au-dessus des dossiers.
+    function updateActiveFilters() {
+      const bar = byId('activeFilters');
+      bar.replaceChildren();
+
+      const addChip = (text, remove) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'filter-chip';
+        chip.textContent = `${text} ✕`;
+        chip.title = 'Retirer ce filtre';
+        chip.setAttribute('aria-label', `Retirer le filtre ${text}`);
+        chip.addEventListener('click', () => { remove(); applyAllFilters(); });
+        bar.appendChild(chip);
+      };
+
+      const searchInput = byId('searchInput');
+      if (searchInput.value.trim()) addChip(`« ${searchInput.value.trim()} »`, () => { searchInput.value = ''; });
+
+      Object.keys(CONTENT_FILTERS).forEach(id => {
+        const box = byId(id);
+        if (box.checked) addChip(box.parentElement.querySelector('[data-label]').dataset.label, () => { box.checked = false; });
+      });
+      SELECT_FILTERS.forEach(id => {
+        const select = byId(id);
+        if (select.value !== 'all') addChip(select.selectedOptions[0].dataset.label, () => { select.value = 'all'; });
+      });
+      Object.keys(MULTI_FILTERS).forEach(id => {
+        const title = byId(id).parentElement.querySelector('.filter-group-title').textContent;
+        getCheckedBoxes(id).forEach(cb => {
+          addChip(`${title} : ${cb.parentElement.dataset.label}`, () => { cb.checked = false; });
+        });
+      });
+
+      bar.hidden = bar.children.length === 0;
+      if (bar.children.length > 1) {
+        const clear = document.createElement('button');
+        clear.type = 'button';
+        clear.className = 'filter-chip clear';
+        clear.textContent = '↺ Tout effacer';
+        clear.addEventListener('click', resetFilters);
+        bar.appendChild(clear);
+      }
     }
 
     function applyAllFilters() {
-      const search = normalizeText(document.getElementById('searchInput').value);
-      const reqAvatars = document.getElementById('chkAvatars').checked;
-      const reqGifs = document.getElementById('chkGifs').checked;
-      const reqCrackships = document.getElementById('chkCrackships').checked;
-      const ageFilter = document.getElementById('filterAge').value;
-      const genderFilter = document.getElementById('filterGender').value;
-
-      const selectedEthnicities = getCheckedValues('msEthnicity');
-      const selectedEthDetails = getCheckedValues('msEthnicityDetail');
-      const selectedNationalities = getCheckedValues('msNationality');
-
+      const tests = buildTests();
+      const totals = { countAvatars: 0, countGifs: 0, countCrackships: 0 };
       let visibleCount = 0;
-      let totalAvatars = 0;
-      let totalGifs = 0;
-      let totalCrackships = 0;
 
       personCards.forEach(card => {
-        const name = normalizeText(card.querySelector('.folder-name').textContent);
-        const age = parseInt(card.dataset.age, 10);
-
-        let match = name.includes(search);
-        if (reqAvatars && card.dataset.hasAvatars !== 'true') match = false;
-        if (reqGifs && card.dataset.hasGifs !== 'true') match = false;
-        if (reqCrackships && card.dataset.hasCrackships !== 'true') match = false;
-
-        if (ageFilter !== 'all' && !isNaN(age)) {
-          if (ageFilter === '18-25' && (age < 18 || age > 25)) match = false;
-          if (ageFilter === '26-30' && (age < 26 || age > 30)) match = false;
-          if (ageFilter === '31-40' && (age < 31 || age > 40)) match = false;
-          if (ageFilter === '41+' && age < 41) match = false;
-        }
-
-        if (genderFilter !== 'all' && (card.dataset.gender || '').trim().toLowerCase() !== genderFilter) match = false;
-
-        if (selectedEthnicities.length > 0) {
-          const cardVals = (card.dataset.ethnicity || '').split(',').map(v => v.trim().toLowerCase());
-          if (!selectedEthnicities.every(sel => cardVals.includes(sel))) match = false;
-        }
-
-        if (selectedEthDetails.length > 0) {
-          const cardVals = (card.dataset.ethnicityDetail || '').split(',').map(v => v.trim().toLowerCase());
-          if (!selectedEthDetails.every(sel => cardVals.includes(sel))) match = false;
-        }
-
-        if (selectedNationalities.length > 0) {
-          const cardVals = (card.dataset.nationality || '').split(',').map(v => v.trim().toLowerCase());
-          if (!selectedNationalities.every(sel => cardVals.includes(sel))) match = false;
-        }
-
+        const match = Object.values(tests).every(test => test(card));
         card.style.display = match ? 'flex' : 'none';
         if (match) {
           visibleCount++;
-          totalAvatars += parseInt(card.dataset.countAvatars || '0', 10);
-          totalGifs += parseInt(card.dataset.countGifs || '0', 10);
-          totalCrackships += parseInt(card.dataset.countCrackships || '0', 10);
+          Object.keys(totals).forEach(key => { totals[key] += parseInt(card.dataset[key] || '0', 10); });
         }
       });
 
-      const footerParts = [`${visibleCount} dossier${visibleCount > 1 ? 's' : ''} affiché${visibleCount > 1 ? 's' : ''}`];
-      if (totalAvatars > 0) footerParts.push(`${totalAvatars.toLocaleString('fr-FR')} avatar${totalAvatars > 1 ? 's' : ''}`);
-      if (totalGifs > 0) footerParts.push(`${totalGifs.toLocaleString('fr-FR')} gif${totalGifs > 1 ? 's' : ''}`);
-      if (totalCrackships > 0) footerParts.push(`${totalCrackships.toLocaleString('fr-FR')} crackship${totalCrackships > 1 ? 's' : ''}`);
+      Object.keys(MULTI_FILTERS).forEach(updateMultiSelectLabel);
+      updateOptionCounts(tests);
+      updateActiveFilters();
+      saveFilters();
 
+      const plural = (count, word) => `${count.toLocaleString('fr-FR')} ${word}${count > 1 ? 's' : ''}`;
+      const footerParts = [`${plural(visibleCount, 'dossier')} affiché${visibleCount > 1 ? 's' : ''}`];
+      if (totals.countAvatars > 0) footerParts.push(plural(totals.countAvatars, 'avatar'));
+      if (totals.countGifs > 0) footerParts.push(plural(totals.countGifs, 'gif'));
+      if (totals.countCrackships > 0) footerParts.push(plural(totals.countCrackships, 'crackship'));
       itemCount.textContent = footerParts.join(' • ');
     }
 
-    ['searchInput', 'chkAvatars', 'chkGifs', 'chkCrackships', 'filterAge', 'filterGender']
-      .forEach(id => document.getElementById(id).addEventListener('input', applyAllFilters));
-
-    document.getElementById('resetFilters').addEventListener('click', () => {
-      document.getElementById('searchInput').value = '';
-      document.getElementById('chkAvatars').checked = false;
-      document.getElementById('chkGifs').checked = false;
-      document.getElementById('chkCrackships').checked = false;
-      document.getElementById('filterAge').value = 'all';
-      document.getElementById('filterGender').value = 'all';
-
-      ['msEthnicity', 'msEthnicityDetail', 'msNationality'].forEach(id => {
-        const container = document.getElementById(id);
-        container.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+    function resetFilters() {
+      byId('searchInput').value = '';
+      Object.keys(CONTENT_FILTERS).forEach(id => { byId(id).checked = false; });
+      SELECT_FILTERS.forEach(id => { byId(id).value = 'all'; });
+      Object.keys(MULTI_FILTERS).forEach(id => {
+        const container = byId(id);
+        container.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = false; });
         container.querySelector('.win-multiselect-search').value = '';
-        container.querySelectorAll('.win-checkbox').forEach(lbl => lbl.style.display = 'flex');
-        updateMultiSelectLabel(container);
+        container.querySelectorAll('.win-multiselect-list .win-checkbox').forEach(lbl => { lbl.style.display = 'flex'; });
       });
-
       applyAllFilters();
-    });
+    }
+
+    ['searchInput', ...Object.keys(CONTENT_FILTERS), ...SELECT_FILTERS]
+      .forEach(id => byId(id).addEventListener('input', applyAllFilters));
+    byId('resetFilters').addEventListener('click', resetFilters);
 
     initIndex();
   </script>
